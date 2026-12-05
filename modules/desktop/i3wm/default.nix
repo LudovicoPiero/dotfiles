@@ -97,6 +97,7 @@ in
 
         # Autostart
         exec_always --no-startup-id ${getExe pkgs.xrandr} --output HDMI-A-1 --mode 1920x1080 --rate 180 --pos 0x0 --output eDP-1 --off
+        exec --no-startup-id setxkbmap jp
         exec --no-startup-id ${getExe pkgs.dunst}
         exec --no-startup-id ${getExe pkgs.thunderbird}
         exec --no-startup-id fcitx5 -d
