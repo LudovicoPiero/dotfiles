@@ -13,6 +13,7 @@
     ./git.nix
     ./gpg.nix
     ./hyprland.nix
+    ./steam.nix
     ./waybar.nix
 
   ];
