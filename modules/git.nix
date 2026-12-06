@@ -12,7 +12,7 @@
       settings = {
         user = {
           name = "Ludovico";
-          email = "lewdovico@gnwueeb.org";
+          email = "lewdovico@gnuweeb.org";
           signingkey = "0x99A420A625552EA9";
         };
 
