@@ -22,8 +22,8 @@
       };
 
       cursorTheme = {
-        name = "phinger-cursors-light";
-        package = pkgs.phinger-cursors;
+        name = "BreezeX-RosePine-Linux";
+        package = pkgs.rose-pine-cursor;
         size = 24;
       };
     };

@@ -23,6 +23,7 @@ let
   makoBin = lib.getExe pkgs.mako;
   swaybgBin = lib.getExe pkgs.swaybg;
   hypridleBin = lib.getExe pkgs.hypridle;
+  hyprshutdownBin = lib.getExe pkgs.hyprshutdown;
   waybarBin = lib.getExe pkgs.waybar;
 in
 {
@@ -36,6 +37,7 @@ in
   hm = {
     home.packages = with pkgs; [
       cliphist
+      rose-pine-hyprcursor
     ];
 
     wayland.windowManager.hyprland = {
@@ -63,14 +65,26 @@ in
           output = "eDP-1";
           mode = "2560x1440@165";
           position = "0x0";
-          scale = "1.6";
+          scale = "1";
         };
 
         env = [
           {
             _args = [
+              "AQ_DRM_DEVICES"
+              "/dev/dri/card0:/dev/dri/card1"
+            ];
+          }
+          {
+            _args = [
               "XCURSOR_SIZE"
               "24"
+            ];
+          }
+          {
+            _args = [
+              "HYPRCURSOR_THEME"
+              "rose-pine-hyprcursor"
             ];
           }
           {
@@ -336,7 +350,7 @@ in
           {
             _args = [
               (lua ''mainMod .. " + X"'')
-              (lua ''hl.dsp.exec_cmd("printf 'Lock\\nLogout\\nReboot\\nShutdown' | ${menu} --dmenu | xargs -I{} sh -c 'case \"{}\" in Lock) ${hyprlockBin};; Logout) hyprctl dispatch exit;; Reboot) systemctl reboot;; Shutdown) systemctl poweroff;; esac'")'')
+              (lua ''hl.dsp.exec_cmd("printf 'Lock\\nLogout\\nReboot\\nShutdown' | ${menu} --dmenu | xargs -I{} sh -c 'case \"{}\" in Lock) ${hyprlockBin};; Logout) ${hyprshutdownBin};; Reboot) systemctl reboot;; Shutdown) systemctl poweroff;; esac'")'')
             ];
           }
           {
