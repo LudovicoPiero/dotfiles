@@ -65,7 +65,7 @@ in
           output = "eDP-1";
           mode = "2560x1440@165";
           position = "0x0";
-          scale = "1";
+          scale = "1.33";
         };
 
         env = [
@@ -690,19 +690,19 @@ in
             workspace = 1;
           }
           {
-            name = "ws1-albion";
+            name = "ws6-albion";
             match.class = "^(Albion Online Launcher|Albion-Online)$";
-            workspace = 1;
+            workspace = 6;
           }
           {
-            name = "ws1-steam";
-            match.class = "^Steam$";
-            workspace = 1;
+            name = "ws6-steam";
+            match.class = "(?i)^Steam$";
+            workspace = 6;
           }
           {
-            name = "ws1-steam-signin";
+            name = "ws6-steam-signin";
             match.title = "^Sign in to Steam$";
-            workspace = 1;
+            workspace = 6;
           }
           {
             name = "steam-popups-float";
