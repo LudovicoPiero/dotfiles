@@ -48,6 +48,12 @@
     fsType = "ext4";
   };
 
+  fileSystems."/persist" = {
+    device = "/dev/disk/by-label/NIXOS_PERSIST";
+    neededForBoot = true;
+    fsType = "ext4";
+  };
+
   fileSystems."/boot" =
     # { device = "/dev/disk/by-uuid/9C56-3433";
     {

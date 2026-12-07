@@ -14,8 +14,9 @@
     ./gpg.nix
     ./hyprland.nix
     ./steam.nix
+    ./system.nix
+    ./users.nix
     ./waybar.nix
-
   ];
 
   hm = {
