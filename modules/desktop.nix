@@ -11,10 +11,26 @@
 
     pipewire = {
       enable = true;
+      alsa.enable = true;
+      alsa.support32Bit = true;
       pulse.enable = true;
+      wireplumber = {
+        enable = true;
+
+        extraConfig."10-bluetooth-a2dp-only" = {
+          "monitor.bluez.properties" = {
+            "bluez5.roles" = [
+              "a2dp_sink"
+              "a2dp_source"
+            ];
+          };
+        };
+      };
     };
     gnome.gnome-keyring.enable = true;
   };
+
+  security.rtkit.enable = true;
 
   programs = {
     firefox.enable = true;
@@ -66,5 +82,6 @@
   environment.systemPackages = with pkgs; [
     wget
     teavpn2
+    pavucontrol
   ];
 }

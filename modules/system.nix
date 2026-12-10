@@ -5,15 +5,6 @@
 
   time.timeZone = "Asia/Tokyo";
 
-  i18n.inputMethod = {
-    enable = true;
-    type = "fcitx5";
-    fcitx5.addons = with pkgs; [
-      fcitx5-mozc
-      fcitx5-gtk
-    ];
-  };
-
   services.xserver = {
     enable = true;
     videoDrivers = [
@@ -54,13 +45,6 @@
   services.thermald.enable = true;
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
-
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-  };
 
   environment.systemPackages = with pkgs; [
     libva-utils
