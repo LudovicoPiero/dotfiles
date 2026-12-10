@@ -19,6 +19,15 @@ _: {
                 }
               ];
               name = "Google (No AI)";
+              definedAliases = [ "gg" ];
+            };
+            "Google" = {
+              urls = [
+                {
+                  template = "https://www.google.com/search?hl=en&safe=off&q={searchTerms}";
+                }
+              ];
+              name = "Google";
               definedAliases = [ "g" ];
             };
             "Brave" = {
@@ -48,7 +57,7 @@ _: {
               definedAliases = [ "no" ];
             };
             "NixOS Wiki" = {
-              urls = [ { template = "https://nixos.wiki/index.php?search={searchTerms}"; } ];
+              urls = [ { template = "https://wiki.nixos.org/index.php?search={searchTerms}"; } ];
               name = "NixOS Wiki";
               definedAliases = [ "nw" ];
             };
