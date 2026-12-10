@@ -7,6 +7,12 @@
     (lib.mkAliasOptionModule [ "hm" ] [ "home-manager" "users" "vo" ])
   ];
 
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+    settings.General.Experimental = true;
+  };
+
   home-manager.users.vo = {
     home.username = "vo";
     home.homeDirectory = "/home/vo";
