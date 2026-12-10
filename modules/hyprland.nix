@@ -652,6 +652,11 @@ in
 
         window_rule = [
           {
+            name = "inhibit-idle-in-fullscreen";
+            match.class = ".*";
+            idle_inhibit = "fullscreen";
+          }
+          {
             name = "suppress-maximize-events";
             match.class = ".*";
             suppress_event = "maximize";
