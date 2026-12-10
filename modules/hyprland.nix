@@ -22,7 +22,6 @@ let
   hyprlockBin = lib.getExe pkgs.hyprlock;
   makoBin = lib.getExe pkgs.mako;
   swaybgBin = lib.getExe pkgs.swaybg;
-  hypridleBin = lib.getExe pkgs.hypridle;
   hyprshutdownBin = lib.getExe pkgs.hyprshutdown;
   waybarBin = lib.getExe pkgs.waybar;
 in
@@ -103,10 +102,8 @@ in
                 hl.exec_cmd("${makoBin}")
                 hl.exec_cmd("${waybarBin}")
                 hl.exec_cmd("${swaybgBin} -i $HOME/Pictures/Wallpaper/Minato-Aqua-Dark.png -m fill")
-                hl.exec_cmd("fcitx5 -d")
                 hl.exec_cmd("${wlPaste} --type text --watch ${cliphistBin} store")
                 hl.exec_cmd("${wlPaste} --type image --watch ${cliphistBin} store")
-                hl.exec_cmd("${hypridleBin}")
               end
             '')
           ];
