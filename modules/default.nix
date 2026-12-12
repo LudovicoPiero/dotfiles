@@ -13,6 +13,7 @@
     ./git.nix
     ./gpg.nix
     ./hyprland.nix
+    ./mako.nix
     ./steam.nix
     ./system.nix
     ./users.nix
