@@ -39,6 +39,21 @@
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = inputs: import ./hosts/default.nix inputs;
+  outputs =
+    inputs@{
+      nixpkgs,
+      ...
+    }:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+    in
+    {
+      packages.${system} = import ./packages { callPackage = pkgs.callPackage; };
+      nixosConfigurations = import ./hosts/default.nix inputs;
+    };
 
 }

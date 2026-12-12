@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 {
   imports = [
@@ -27,6 +27,7 @@
       lazygit
       difftastic
       vesktop
+      inputs.self.packages.${stdenv.hostPlatform.system}.albion-online
     ];
   };
 

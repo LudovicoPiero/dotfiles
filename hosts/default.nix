@@ -4,7 +4,7 @@ inputs@{
   ...
 }:
 {
-  nixosConfigurations.nixosbtw = nixpkgs.lib.nixosSystem {
+  nixosbtw = nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
     specialArgs = {
       inherit inputs;
@@ -14,6 +14,7 @@ inputs@{
       home-manager.nixosModules.home-manager
       {
         home-manager = {
+          extraSpecialArgs = { inherit inputs; };
           useGlobalPkgs = true;
           useUserPackages = true;
           backupFileExtension = "bak";
