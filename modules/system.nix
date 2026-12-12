@@ -5,18 +5,23 @@
 
   time.timeZone = "Asia/Tokyo";
 
-  services.xserver = {
-    enable = true;
-    videoDrivers = [
-      "modesetting"
-      "nvidia"
-    ];
-    xkb.layout = "jp";
-  };
+  services = {
+    xserver = {
+      enable = true;
+      videoDrivers = [
+        "nvidia"
+      ];
+      xkb.layout = "jp";
+    };
 
-  services.displayManager.sddm = {
-    enable = true;
-    wayland.enable = true;
+    displayManager.sddm = {
+      enable = true;
+      wayland.enable = true;
+    };
+
+    thermald.enable = true;
+    power-profiles-daemon.enable = true;
+    upower.enable = true;
   };
 
   xdg.portal = {
@@ -33,18 +38,15 @@
     nvidiaSettings = true;
 
     prime = {
+      intelBusId = "PCI:0@0:2:0";
+      nvidiaBusId = "PCI:1@0:0:0";
+
       offload = {
         enable = true;
         enableOffloadCmd = true;
       };
-      intelBusId = "PCI:0:2:0";
-      nvidiaBusId = "PCI:1:0:0";
     };
   };
-
-  services.thermald.enable = true;
-  services.power-profiles-daemon.enable = true;
-  services.upower.enable = true;
 
   environment.systemPackages = with pkgs; [
     libva-utils
