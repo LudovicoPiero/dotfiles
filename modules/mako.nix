@@ -9,7 +9,7 @@
       border-radius = 8;
       border-size = 2;
       default-timeout = 5000;
-      font = "JetBrains Mono 20";
+      font = "JetBrains Mono 10";
       icons = true;
       layer = "overlay";
       margin = 10;
