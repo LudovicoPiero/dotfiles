@@ -102,6 +102,7 @@ in
                 hl.exec_cmd("${makoBin}")
                 hl.exec_cmd("${waybarBin}")
                 hl.exec_cmd("${swaybgBin} -i $HOME/Pictures/Wallpaper/Minato-Aqua-Dark.png -m fill")
+                hl.exec_cmd("fcitx5 -d")
                 hl.exec_cmd("${wlPaste} --type text --watch ${cliphistBin} store")
                 hl.exec_cmd("${wlPaste} --type image --watch ${cliphistBin} store")
               end
@@ -741,6 +742,11 @@ in
           {
             name = "ws3-vesktop";
             match.class = "^[Vv]esktop$";
+            workspace = 3;
+          }
+          {
+            name = "ws3-discord-phoenix";
+            match.class = "com.discord.libdiscord";
             workspace = 3;
           }
           {
