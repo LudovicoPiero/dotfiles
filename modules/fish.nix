@@ -1,12 +1,28 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 let
   _ = lib.getExe;
 in
 {
   programs.fish.enable = true;
+  programs.command-not-found.enable = false;
   users.users.vo.shell = pkgs.fish;
 
   hm = {
+    imports = [
+      inputs.nix-index-database.homeModules.default
+    ];
+    programs.nix-index-database.comma.enable = true;
+    programs.nix-index = {
+      enable = true;
+      enableFishIntegration = true;
+      package = inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system}.nix-index-with-db;
+    };
+
     programs.zoxide = {
       enable = true;
     };
