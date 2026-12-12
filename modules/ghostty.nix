@@ -3,7 +3,7 @@ _: {
     programs.ghostty = {
       enable = true;
       settings = {
-        font-family = "JetBrains Mono";
+        font-family = "Iosevka q";
         font-size = 15;
         background-opacity = 1.0;
         window-decoration = false;

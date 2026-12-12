@@ -1,4 +1,4 @@
-{ pkgs, ... }: {
+{ inputs, pkgs, ... }: {
   services = {
     displayManager.sddm.enable = true;
     displayManager.sddm.wayland.enable = true;
@@ -50,18 +50,18 @@
   };
 
   fonts = {
-    packages = with pkgs; [
-      jetbrains-mono
-      inter
-      noto-fonts-color-emoji
-      nerd-fonts.symbols-only
+    packages = [
+      inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.iosevka-q
+      pkgs.inter
+      pkgs.noto-fonts-color-emoji
+      pkgs.nerd-fonts.symbols-only
     ];
 
     fontconfig = {
       enable = true;
       defaultFonts = {
         monospace = [
-          "JetBrains Mono"
+          "Iosevka q"
           "Symbols Nerd Font"
           "Noto Color Emoji"
         ];
