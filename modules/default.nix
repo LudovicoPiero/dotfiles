@@ -18,6 +18,7 @@
     ./system.nix
     ./users.nix
     ./waybar.nix
+    ./xdg.nix
   ];
 
   hm = {
