@@ -1,6 +1,7 @@
 inputs@{
   nixpkgs,
   home-manager,
+  chaotic,
   ...
 }:
 {
@@ -12,6 +13,7 @@ inputs@{
     modules = [
       ./nixosbtw
       home-manager.nixosModules.home-manager
+      chaotic.nixosModules.default
       {
         home-manager = {
           extraSpecialArgs = { inherit inputs; };
