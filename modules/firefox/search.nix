@@ -21,19 +21,29 @@ _: {
               name = "Google (No AI)";
               definedAliases = [ "gg" ];
             };
-            "Google" = {
+            "Googleeee" = {
               urls = [
                 {
                   template = "https://www.google.com/search?hl=en&safe=off&q={searchTerms}";
                 }
               ];
-              name = "Google";
+              name = "Googleeee";
               definedAliases = [ "g" ];
             };
             "Brave" = {
               urls = [ { template = "https://search.brave.com/search?q={searchTerms}"; } ];
               name = "Brave";
               definedAliases = [ "b" ];
+            };
+            "Youtube" = {
+              urls = [ { template = "https://www.youtube.com/results?search_query={searchTerms}"; } ];
+              name = "Youtube";
+              definedAliases = [ "yt" ];
+            };
+            "Wikipedia" = {
+              urls = [ { template = "https://en.wikipedia.org/w/index.php?search={searchTerms}"; } ];
+              name = "Wikipedia";
+              definedAliases = [ "wp" ];
             };
 
             # Nix

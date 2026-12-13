@@ -1,5 +1,6 @@
 { inputs, pkgs, ... }: {
   imports = [
+    ./bookmarks.nix
     ./search.nix
     ./settings.nix
   ];
