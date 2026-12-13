@@ -71,7 +71,7 @@ in
           {
             _args = [
               "AQ_DRM_DEVICES"
-              "/dev/dri/card0:/dev/dri/card1"
+              "/dev/dri/by-path/pci-0000:00:02.0-card:/dev/dri/by-path/pci-0000:01:00.0-card"
             ];
           }
           {
@@ -317,7 +317,7 @@ in
           }
           {
             _args = [
-              (lua ''mainMod .. " + SHIFT + space"'')
+              (lua ''mainMod .. " + space"'')
               (lua ''hl.dsp.window.float({ action = "toggle" })'')
             ];
           }
