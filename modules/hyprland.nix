@@ -7,9 +7,9 @@
 let
   lua = lib.generators.mkLuaInline;
 
-  hyprlandPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  hyprlandPortalPackage =
-    inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+  hyprlandPackages = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
+  hyprlandPackage = hyprlandPackages.default;
+  hyprlandPortalPackage = hyprlandPackages.xdg-desktop-portal-hyprland;
 
   terminal = lib.getExe pkgs.ghostty;
   fileManager = lib.getExe pkgs.thunar;
@@ -24,6 +24,107 @@ let
   swaybgBin = lib.getExe pkgs.swaybg;
   hyprshutdownBin = lib.getExe pkgs.hyprshutdown;
   waybarBin = lib.getExe pkgs.waybar;
+  # Home Manager represents positional Lua arguments with _args.
+  args = first: second: {
+    _args = [
+      first
+      second
+    ];
+  };
+  curve =
+    name: x1: y1: x2: y2:
+    args name {
+      type = "bezier";
+      points = [
+        [
+          x1
+          y1
+        ]
+        [
+          x2
+          y2
+        ]
+      ];
+    };
+  animation = leaf: speed: bezier: {
+    inherit leaf speed bezier;
+    enabled = true;
+  };
+
+  screenshot = pkgs.writeShellScript "screenshot" ''
+    set -euo pipefail
+    options=()
+    if [[ "$1" != screen ]]; then
+      geometry="$(${slurpBin})" || exit 0
+      options=(-g "$geometry")
+    fi
+
+    if [[ "$1" == copy ]]; then
+      ${grimBin} "''${options[@]}" - | ${wlCopy} -t image/png
+      message="Copied to clipboard"
+    else
+      dir="''${XDG_SCREENSHOT_DIR:-$HOME/Pictures/Screenshots}"
+      mkdir -p "$dir"
+      file="$dir/Screenshot-$(date +%Y-%m-%d_%H-%M-%S-%N).png"
+      ${grimBin} "''${options[@]}" "$file"
+      ${wlCopy} -t image/png < "$file"
+      message="Copied to clipboard and saved to $file"
+    fi
+
+    ${pkgs.libnotify}/bin/notify-send -a Screenshot "Screenshot taken" "$message"
+  '';
+
+  powerMenu = lib.concatStrings [
+    ''printf 'Lock\\nLogout\\nReboot\\nShutdown' ''
+    "| ${menu} --dmenu "
+    ''| xargs -I{} sh -c 'case \"{}\" in ''
+    "Lock) ${hyprlockBin};; "
+    "Logout) ${hyprshutdownBin};; "
+    "Reboot) systemctl reboot;; "
+    "Shutdown) systemctl poweroff;; "
+    "esac'"
+  ];
+
+  super = key: lua ''mainMod .. " + ${key}"'';
+  bind = key: action: args (super key) (lua "hl.dsp.${action}");
+  mouseBind = key: action: {
+    _args = [
+      (super key)
+      (lua "hl.dsp.${action}")
+      { mouse = true; }
+    ];
+  };
+  mediaBind = options: key: command: {
+    _args = [
+      key
+      (lua ''hl.dsp.exec_cmd("${command}")'')
+      ({ locked = true; } // options)
+    ];
+  };
+  repeatBind = mediaBind { repeating = true; };
+  playerBind = mediaBind { };
+
+  directionBinds = makeBind: [
+    (makeBind "h" "left")
+    (makeBind "j" "down")
+    (makeBind "k" "up")
+    (makeBind "l" "right")
+    (makeBind "Left" "left")
+    (makeBind "Down" "down")
+    (makeBind "Up" "up")
+    (makeBind "Right" "right")
+  ];
+
+  workspaceBinds =
+    i:
+    let
+      key = toString (lib.mod i 10);
+      ws = toString i;
+    in
+    [
+      (bind key "focus({ workspace = ${ws} })")
+      (bind "SHIFT + ${key}" "window.move({ workspace = ${ws} })")
+    ];
 in
 {
   programs.hyprland = {
@@ -47,18 +148,10 @@ in
       systemd.enable = false;
 
       settings = {
-        terminal = {
-          _var = terminal;
-        };
-        fileManager = {
-          _var = fileManager;
-        };
-        menu = {
-          _var = menu;
-        };
-        mainMod = {
-          _var = "SUPER";
-        };
+        terminal._var = terminal;
+        fileManager._var = fileManager;
+        menu._var = menu;
+        mainMod._var = "SUPER";
 
         monitor = {
           output = "eDP-1";
@@ -68,30 +161,9 @@ in
         };
 
         env = [
-          {
-            _args = [
-              "AQ_DRM_DEVICES"
-              "/dev/dri/by-path/pci-0000:00:02.0-card:/dev/dri/by-path/pci-0000:01:00.0-card"
-            ];
-          }
-          {
-            _args = [
-              "XCURSOR_SIZE"
-              "24"
-            ];
-          }
-          {
-            _args = [
-              "HYPRCURSOR_THEME"
-              "rose-pine-hyprcursor"
-            ];
-          }
-          {
-            _args = [
-              "HYPRCURSOR_SIZE"
-              "24"
-            ];
-          }
+          (args "XCURSOR_SIZE" "24")
+          (args "HYPRCURSOR_THEME" "rose-pine-hyprcursor")
+          (args "HYPRCURSOR_SIZE" "24")
         ];
 
         on = {
@@ -168,108 +240,19 @@ in
         ];
 
         curve = [
-          {
-            _args = [
-              "easeOutQuint"
-              {
-                type = "bezier";
-                points = [
-                  [
-                    0.23
-                    1
-                  ]
-                  [
-                    0.32
-                    1
-                  ]
-                ];
-              }
-            ];
-          }
-          {
-            _args = [
-              "almostLinear"
-              {
-                type = "bezier";
-                points = [
-                  [
-                    0.5
-                    0.5
-                  ]
-                  [
-                    0.75
-                    1
-                  ]
-                ];
-              }
-            ];
-          }
-          {
-            _args = [
-              "quick"
-              {
-                type = "bezier";
-                points = [
-                  [
-                    0.15
-                    0
-                  ]
-                  [
-                    0.1
-                    1
-                  ]
-                ];
-              }
-            ];
-          }
+          (curve "easeOutQuint" 0.23 1 0.32 1)
+          (curve "almostLinear" 0.5 0.5 0.75 1)
+          (curve "quick" 0.15 0 0.1 1)
         ];
 
         animation = [
-          {
-            leaf = "global";
-            enabled = true;
-            speed = 10;
-            bezier = "default";
-          }
-          {
-            leaf = "border";
-            enabled = true;
-            speed = 5.39;
-            bezier = "easeOutQuint";
-          }
-          {
-            leaf = "windows";
-            enabled = true;
-            speed = 4.79;
-            bezier = "easeOutQuint";
-          }
-          {
-            leaf = "windowsIn";
-            enabled = true;
-            speed = 4.1;
-            bezier = "easeOutQuint";
-            style = "popin 87%";
-          }
-          {
-            leaf = "windowsOut";
-            enabled = true;
-            speed = 1.49;
-            bezier = "quick";
-            style = "popin 87%";
-          }
-          {
-            leaf = "fade";
-            enabled = true;
-            speed = 3.03;
-            bezier = "quick";
-          }
-          {
-            leaf = "workspaces";
-            enabled = true;
-            speed = 1.94;
-            bezier = "almostLinear";
-            style = "fade";
-          }
+          (animation "global" 10 "default")
+          (animation "border" 5.39 "easeOutQuint")
+          (animation "windows" 4.79 "easeOutQuint")
+          (animation "windowsIn" 4.1 "easeOutQuint" // { style = "popin 87%"; })
+          (animation "windowsOut" 1.49 "quick" // { style = "popin 87%"; })
+          (animation "fade" 3.03 "quick")
+          (animation "workspaces" 1.94 "almostLinear" // { style = "fade"; })
         ];
 
         gesture = {
@@ -279,354 +262,64 @@ in
         };
 
         bind = [
-          {
-            _args = [
-              (lua ''mainMod .. " + Return"'')
-              (lua "hl.dsp.exec_cmd(terminal)")
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + E"'')
-              (lua "hl.dsp.exec_cmd(fileManager)")
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + P"'')
-              (lua "hl.dsp.exec_cmd(menu)")
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + P"'')
-              (lua ''hl.dsp.exec_cmd("${cliphistBin} list | ${menu} --dmenu | ${cliphistBin} decode | ${wlCopy}")'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + W"'')
-              (lua "hl.dsp.window.close()")
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + F"'')
-              (lua "hl.dsp.window.fullscreen(0)")
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + space"'')
-              (lua ''hl.dsp.window.float({ action = "toggle" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + V"'')
-              (lua ''hl.dsp.layout("togglesplit")'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + S"'')
-              (lua "hl.dsp.window.pseudo()")
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + C"'')
-              (lua ''hl.dsp.exec_cmd("hyprctl reload")'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + E"'')
-              (lua ''hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + X"'')
-              (lua ''hl.dsp.exec_cmd("printf 'Lock\\nLogout\\nReboot\\nShutdown' | ${menu} --dmenu | xargs -I{} sh -c 'case \"{}\" in Lock) ${hyprlockBin};; Logout) ${hyprshutdownBin};; Reboot) systemctl reboot;; Shutdown) systemctl poweroff;; esac'")'')
-            ];
-          }
-          {
-            _args = [
-              "Print"
-              (lua ''hl.dsp.exec_cmd('${grimBin} -g "$(${slurpBin})" - | ${wlCopy} -t image/png')'')
-            ];
-          }
 
-          {
-            _args = [
-              (lua ''mainMod .. " + h"'')
-              (lua ''hl.dsp.focus({ direction = "left" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + j"'')
-              (lua ''hl.dsp.focus({ direction = "down" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + k"'')
-              (lua ''hl.dsp.focus({ direction = "up" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + l"'')
-              (lua ''hl.dsp.focus({ direction = "right" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + Left"'')
-              (lua ''hl.dsp.focus({ direction = "left" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + Down"'')
-              (lua ''hl.dsp.focus({ direction = "down" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + Up"'')
-              (lua ''hl.dsp.focus({ direction = "up" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + Right"'')
-              (lua ''hl.dsp.focus({ direction = "right" })'')
-            ];
-          }
+          # Launchers and clipboard
+          (bind "Return" "exec_cmd(terminal)")
+          (bind "E" "exec_cmd(fileManager)")
+          (bind "P" "exec_cmd(menu)")
+          (bind "SHIFT + P" ''exec_cmd("${cliphistBin} list | ${menu} --dmenu | ${cliphistBin} decode | ${wlCopy}")'')
 
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + h"'')
-              (lua ''hl.dsp.window.swap({ direction = "left" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + j"'')
-              (lua ''hl.dsp.window.swap({ direction = "down" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + k"'')
-              (lua ''hl.dsp.window.swap({ direction = "up" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + l"'')
-              (lua ''hl.dsp.window.swap({ direction = "right" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + Left"'')
-              (lua ''hl.dsp.window.swap({ direction = "left" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + Down"'')
-              (lua ''hl.dsp.window.swap({ direction = "down" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + Up"'')
-              (lua ''hl.dsp.window.swap({ direction = "up" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + Right"'')
-              (lua ''hl.dsp.window.swap({ direction = "right" })'')
-            ];
-          }
+          # Window management
+          (bind "W" "window.close()")
+          (bind "F" "window.fullscreen(0)")
+          (bind "space" ''window.float({ action = "toggle" })'')
+          (bind "V" ''layout("togglesplit")'')
+          (bind "S" "window.pseudo()")
 
-          {
-            _args = [
-              (lua ''mainMod .. " + Q"'')
-              (lua ''hl.dsp.workspace.toggle_special("magic")'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + Q"'')
-              (lua ''hl.dsp.window.move({ workspace = "special:magic" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + minus"'')
-              (lua ''hl.dsp.workspace.toggle_special("magic")'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + SHIFT + minus"'')
-              (lua ''hl.dsp.window.move({ workspace = "special:magic" })'')
-            ];
-          }
+          # Session
+          (bind "SHIFT + C" ''exec_cmd("hyprctl reload")'')
+          (bind "SHIFT + E" ''exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")'')
+          (bind "X" ''exec_cmd("${powerMenu}")'')
 
-          {
-            _args = [
-              (lua ''mainMod .. " + mouse_down"'')
-              (lua ''hl.dsp.focus({ workspace = "e+1" })'')
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + mouse_up"'')
-              (lua ''hl.dsp.focus({ workspace = "e-1" })'')
-            ];
-          }
-
-          {
-            _args = [
-              (lua ''mainMod .. " + mouse:272"'')
-              (lua "hl.dsp.window.drag()")
-              { mouse = true; }
-            ];
-          }
-          {
-            _args = [
-              (lua ''mainMod .. " + mouse:273"'')
-              (lua "hl.dsp.window.resize()")
-              { mouse = true; }
-            ];
-          }
-
-          {
-            _args = [
-              (lua ''mainMod .. " + R"'')
-              (lua ''hl.dsp.submap("resize")'')
-            ];
-          }
-
-          {
-            _args = [
-              "XF86AudioRaiseVolume"
-              (lua ''hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+")'')
-              {
-                locked = true;
-                repeating = true;
-              }
-            ];
-          }
-          {
-            _args = [
-              "XF86AudioLowerVolume"
-              (lua ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")'')
-              {
-                locked = true;
-                repeating = true;
-              }
-            ];
-          }
-          {
-            _args = [
-              "XF86AudioMute"
-              (lua ''hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")'')
-              {
-                locked = true;
-                repeating = true;
-              }
-            ];
-          }
-          {
-            _args = [
-              "XF86AudioMicMute"
-              (lua ''hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")'')
-              {
-                locked = true;
-                repeating = true;
-              }
-            ];
-          }
-          {
-            _args = [
-              "XF86MonBrightnessUp"
-              (lua ''hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+")'')
-              {
-                locked = true;
-                repeating = true;
-              }
-            ];
-          }
-          {
-            _args = [
-              "XF86MonBrightnessDown"
-              (lua ''hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-")'')
-              {
-                locked = true;
-                repeating = true;
-              }
-            ];
-          }
-
-          {
-            _args = [
-              "XF86AudioNext"
-              (lua ''hl.dsp.exec_cmd("playerctl next")'')
-              { locked = true; }
-            ];
-          }
-          {
-            _args = [
-              "XF86AudioPause"
-              (lua ''hl.dsp.exec_cmd("playerctl play-pause")'')
-              { locked = true; }
-            ];
-          }
-          {
-            _args = [
-              "XF86AudioPlay"
-              (lua ''hl.dsp.exec_cmd("playerctl play-pause")'')
-              { locked = true; }
-            ];
-          }
-          {
-            _args = [
-              "XF86AudioPrev"
-              (lua ''hl.dsp.exec_cmd("playerctl previous")'')
-              { locked = true; }
-            ];
-          }
+          # Print copies only. Ctrl and Alt also save a PNG.
+          (args "Print" (lua ''hl.dsp.exec_cmd("${screenshot} copy")''))
+          (args "CTRL + Print" (lua ''hl.dsp.exec_cmd("${screenshot} region")''))
+          (args "ALT + Print" (lua ''hl.dsp.exec_cmd("${screenshot} screen")''))
         ]
-        ++ lib.concatMap (
-          i:
-          let
-            key = toString (lib.mod i 10);
-            ws = toString i;
-          in
-          [
-            {
-              _args = [
-                (lua ''mainMod .. " + ${key}"'')
-                (lua "hl.dsp.focus({ workspace = ${ws} })")
-              ];
-            }
-            {
-              _args = [
-                (lua ''mainMod .. " + SHIFT + ${key}"'')
-                (lua "hl.dsp.window.move({ workspace = ${ws} })")
-              ];
-            }
-          ]
-        ) (lib.range 1 10);
+        ++ directionBinds (key: direction: bind key ''focus({ direction = "${direction}" })'')
+        ++ directionBinds (
+          key: direction: bind "SHIFT + ${key}" ''window.swap({ direction = "${direction}" })''
+        )
+        ++ [
+
+          # Special workspace
+          (bind "Q" ''workspace.toggle_special("magic")'')
+          (bind "SHIFT + Q" ''window.move({ workspace = "special:magic" })'')
+          (bind "minus" ''workspace.toggle_special("magic")'')
+          (bind "SHIFT + minus" ''window.move({ workspace = "special:magic" })'')
+
+          # Mouse and resize mode
+          (bind "mouse_down" ''focus({ workspace = "e+1" })'')
+          (bind "mouse_up" ''focus({ workspace = "e-1" })'')
+          (mouseBind "mouse:272" "window.drag()")
+          (mouseBind "mouse:273" "window.resize()")
+          (bind "R" ''submap("resize")'')
+
+          # Volume and brightness
+          (repeatBind "XF86AudioRaiseVolume" "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+")
+          (repeatBind "XF86AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
+          (repeatBind "XF86AudioMute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+          (repeatBind "XF86AudioMicMute" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
+          (repeatBind "XF86MonBrightnessUp" "brightnessctl -e4 -n2 set 5%+")
+          (repeatBind "XF86MonBrightnessDown" "brightnessctl -e4 -n2 set 5%-")
+
+          # Playback
+          (playerBind "XF86AudioNext" "playerctl next")
+          (playerBind "XF86AudioPause" "playerctl play-pause")
+          (playerBind "XF86AudioPlay" "playerctl play-pause")
+          (playerBind "XF86AudioPrev" "playerctl previous")
+        ]
+        ++ lib.concatMap workspaceBinds (lib.range 1 10);
 
         define_submap = {
           _args = [
