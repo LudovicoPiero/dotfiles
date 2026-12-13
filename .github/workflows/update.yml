@@ -1,0 +1,63 @@
+name: Update flake inputs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 21 * * 0' # Monday at 06:17 JST
+
+permissions:
+  contents: read
+
+concurrency: update-flake
+
+jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.inputs.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: inputs
+        run: |
+          matrix=$(jq -c '.nodes[.root].inputs | {flake: keys}' flake.lock)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  update:
+    name: Update ${{ matrix.flake }}
+    needs: inputs
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.inputs.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ github.token }}
+      - name: Update input
+        env:
+          INPUT_NAME: ${{ matrix.flake }}
+        run: nix flake update "$INPUT_NAME"
+      - run: nix flake check --no-update-lock-file --print-build-logs
+      - uses: peter-evans/create-pull-request@v7
+        id: pr
+        with:
+          token: ${{ secrets.PR_TOKEN }}
+          branch: flake/update-${{ matrix.flake }}
+          delete-branch: true
+          add-paths: flake.lock
+          commit-message: Update ${{ matrix.flake }}
+          title: Update ${{ matrix.flake }}
+          body: Updated `${{ matrix.flake }}` and ran `nix flake check`.
+          labels: automated,uwu
+      - name: Enable auto-merge
+        if: vars.FLAKE_AUTOMERGE == 'true' && steps.pr.outputs.pull-request-number
+        env:
+          GH_TOKEN: ${{ secrets.PR_TOKEN }}
+          PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+          HEAD_SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA"
