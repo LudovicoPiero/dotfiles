@@ -38,6 +38,7 @@ _: {
       enable = true;
       cmp.enable = true;
       setupOpts = {
+        filetypes.gitcommit = true;
         suggestion.enabled = false;
         panel.enabled = false;
       };
