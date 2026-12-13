@@ -242,11 +242,11 @@
         "xdph": "xdph"
       },
       "locked": {
-        "lastModified": 1797096029,
-        "narHash": "sha256-Y65RY0d5U+Vl/J5w/rBIPsqzv3yAkh/owesVZKcUubw=",
+        "lastModified": 1797184303,
+        "narHash": "sha256-YVQNlEFuOw6YnN9MVZ0iixIXSAyPK3gnc9NiDZxq3d0=",
         "owner": "hyprwm",
         "repo": "hyprland",
-        "rev": "250940bc9dee84270f53a61281c26f0b3148ab39",
+        "rev": "21e2b09253d89923b02a515be9980e1569f16cca",
         "type": "github"
       },
       "original": {
