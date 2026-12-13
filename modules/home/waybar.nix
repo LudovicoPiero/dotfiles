@@ -1,4 +1,8 @@
-{ ... }:
+{ pkgs, lib, ... }:
+let
+  media = lib.getExe (import ./media.nix { inherit pkgs; });
+  notify = "${pkgs.libnotify}/bin/notify-send -a Battery";
+in
 {
   hm.programs.waybar = {
     enable = true;
@@ -15,6 +19,8 @@
         "custom/ipv6"
         "network#wifi"
         "network#ethernet"
+        "bluetooth"
+        "wireplumber"
         "battery"
         "custom/home"
         "cpu"
@@ -37,22 +43,50 @@
       };
 
       "network#wifi" = {
-        interface = "^(wl|wlan).*";
+        interface = "wl*";
         format-wifi = "{essid}";
         format-disconnected = "";
         tooltip = false;
       };
 
       "network#ethernet" = {
-        interface = "^(en|eth).*";
+        interface = "en*";
         format-ethernet = "eth";
         format-disconnected = "";
         tooltip = false;
       };
 
+      bluetooth = {
+        format = "BT";
+        format-off = "";
+        format-disabled = "";
+        format-connected = "BT {num_connections}";
+        tooltip-format-connected = "{device_enumerate}";
+        tooltip-format-enumerate-connected = "{device_alias}";
+      };
+
+      wireplumber = {
+        format = "Vol {volume}%";
+        format-muted = "Muted";
+        on-click = "${media} mute";
+        on-click-right = "${lib.getExe pkgs.pavucontrol}";
+        on-scroll-up = "${media} louder";
+        on-scroll-down = "${media} quieter";
+      };
+
       battery = {
+        states = {
+          warning = 20;
+          critical = 10;
+        };
+        events = {
+          on-discharging-warning = "${notify} 'Battery low' '20% or less remaining'";
+          on-discharging-critical = "${notify} -u critical 'Battery critical' '10% or less remaining'";
+        };
         format = "{capacity}%";
-        format-charging = "{capacity}%+";
+        interval = 5;
+        format-discharging = "{capacity}% {power:.1f} W";
+        format-charging = "{capacity}%+ {power:.1f} W";
         format-full = "{capacity}%";
         tooltip = false;
       };
@@ -104,13 +138,18 @@
         background: #555555;
       }
 
+      #battery.discharging.warning { color: #f9e2af; }
+      #battery.discharging.critical { color: #f38ba8; }
+
+      #bluetooth,
+      #wireplumber,
       #battery,
       #custom-ipv6,
       #network,
       #custom-home,
       #cpu,
       #memory,
-      #tray
+      #tray,
       #clock {
         padding: 0 8px;
       }

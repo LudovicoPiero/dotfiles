@@ -1,10 +1,6 @@
 { pkgs, inputs, ... }: {
   boot = {
-    loader = {
-      systemd-boot.enable = true;
-      systemd-boot.configurationLimit = 10;
-      efi.canTouchEfiVariables = true;
-    };
+    loader.systemd-boot.configurationLimit = 10;
 
     kernelPackages = pkgs.linuxPackages_cachyos;
   };
@@ -16,8 +12,8 @@
   programs.nh = {
     enable = true;
     clean.enable = true;
-    clean.extraArgs = "--keep-since 3d --keep  3";
-    flake = "/home/vo/Code/dotfiles";
+    clean.extraArgs = "--keep-since 3d --keep 3";
+    flake = "/home/vo/Code/nixconfig";
   };
 
   nix = {

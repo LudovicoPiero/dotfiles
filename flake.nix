@@ -53,6 +53,12 @@
       };
     in
     {
+      formatter.${system} = pkgs.nixfmt-tree;
+      checks.${system} = import ./checks {
+        inherit pkgs;
+        src = inputs.self.outPath;
+        home = inputs.self.nixosConfigurations.nixosbtw.config.home-manager.users.vo;
+      };
       packages.${system} = import ./packages { callPackage = pkgs.callPackage; };
       nixosConfigurations = import ./hosts/default.nix inputs;
     };

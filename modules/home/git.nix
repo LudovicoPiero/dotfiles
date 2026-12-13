@@ -22,6 +22,7 @@
         commit.gpgSign = true;
         format.signOff = true;
         pull.rebase = true;
+        rerere.enabled = true;
 
         alias = {
           a = "add -p";
@@ -32,7 +33,7 @@
           cl = "clone";
           ba = "branch -a";
           bd = "branch -d";
-          bD = "branch -D";
+          bdf = "branch -D";
 
           f = "fetch";
           fp = "fetch --prune";

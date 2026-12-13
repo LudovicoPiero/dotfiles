@@ -7,6 +7,52 @@
     (lib.mkAliasOptionModule [ "hm" ] [ "home-manager" "users" "vo" ])
   ];
 
+  hm.wayland.windowManager.hyprland.settings.monitor = {
+    output = "eDP-1";
+    mode = "2560x1440@165";
+    position = "0x0";
+    scale = "1";
+  };
+
+  networking.hostName = "nixosbtw";
+
+  services = {
+    xserver = {
+      enable = true;
+      videoDrivers = [
+        "nvidia"
+      ];
+      xkb.layout = "jp";
+    };
+
+    thermald.enable = true;
+    power-profiles-daemon.enable = true;
+    upower.enable = true;
+  };
+
+  hardware.nvidia = {
+    modesetting.enable = true;
+    powerManagement.enable = true;
+    powerManagement.finegrained = true;
+    open = false;
+    branch = "production";
+    nvidiaSettings = true;
+
+    prime = {
+      intelBusId = "PCI:0@0:2:0";
+      nvidiaBusId = "PCI:1@0:0:0";
+
+      offload = {
+        enable = true;
+        enableOffloadCmd = true;
+      };
+    };
+  };
+
+  environment.sessionVariables = {
+    LIBVA_DRIVER_NAME = "iHD";
+  };
+
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
@@ -17,11 +63,6 @@
     home.username = "vo";
     home.homeDirectory = "/home/vo";
     home.stateVersion = "26.11";
-
-    xdg.userDirs = {
-      enable = true;
-      createDirectories = true;
-    };
   };
 
   system.stateVersion = "26.11";

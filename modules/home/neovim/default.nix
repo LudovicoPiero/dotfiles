@@ -10,7 +10,7 @@
     ./keymaps.nix
     ./languages.nix
     ./mini.nix
-    ./telescope.nix
+    ./fzf-lua.nix
     ./theme.nix
     ./trouble.nix
     ./ui.nix

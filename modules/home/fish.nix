@@ -5,7 +5,7 @@
   ...
 }:
 let
-  _ = lib.getExe;
+  inherit (lib) getExe;
 in
 {
   programs.fish.enable = true;
@@ -23,6 +23,7 @@ in
       package = inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system}.nix-index-with-db;
     };
 
+    programs.starship.enable = true;
     programs.zoxide = {
       enable = true;
     };
@@ -45,11 +46,7 @@ in
 
         set -gx EDITOR nvim
 
-        ${_ pkgs.starship} init fish | source
-        ${_ pkgs.nix-your-shell} fish | source
-        ${_ pkgs.any-nix-shell} fish --info-right | source
-        ${_ pkgs.zoxide} init fish | source
-        ${_ pkgs.direnv} hook fish | source
+        ${getExe pkgs.nix-your-shell} fish | source
 
         set -p fish_function_path ${pkgs.fishPlugins.fzf-fish}/share/fish/vendor_functions.d
         set -p fish_complete_path ${pkgs.fishPlugins.fzf-fish}/share/fish/vendor_completions.d
@@ -69,10 +66,11 @@ in
 
       shellAliases = {
         v = "nvim";
-        c = "cd $HOME/Code/nixconfig/";
+        c = "cd \"$NH_FLAKE\"";
 
-        bb = "${pkgs.nh}/bin/nh os boot $HOME/Code/nixconfig";
-        bs = "${pkgs.nh}/bin/nh os switch $HOME/Code/nixconfig";
+        bb = "${pkgs.nh}/bin/nh os boot";
+        bs = "${pkgs.nh}/bin/nh os switch";
+        ncheck = "nix flake check \"$NH_FLAKE\"";
 
         l = "${pkgs.eza}/bin/eza --icons=always --git -l";
         t = "${pkgs.eza}/bin/eza --icons=always --git --tree";
@@ -98,10 +96,23 @@ in
       };
 
       functions = {
+        ndiff = {
+          description = "Compare the latest two retained NixOS generations";
+          body = ''
+            set -l generations (printf '%s\n' /nix/var/nix/profiles/system-*-link | sort -V)
+            if test (count $generations) -lt 2
+              echo "Need at least two system generations" >&2
+              return 1
+            end
+            nix store diff-closures $generations[-2] $generations[-1]
+          '';
+        };
+
         fe = {
           body = ''
-            set pattern (or $argv[1] "")
-            set selected_file ( ${pkgs.ripgrep}/bin/rg --no-heading --line-number "$pattern" | \
+            set -l pattern ""
+            set -q argv[1]; and set pattern "$argv[1]"
+            set selected_file ( ${pkgs.ripgrep}/bin/rg --no-heading --line-number -- "$pattern" . | \
                 ${pkgs.fzf}/bin/fzf --delimiter : --with-nth 1,2,3 \
                     --preview "${pkgs.bat}/bin/bat --style=numbers --color=always {1} --highlight-line {2}" )
 
@@ -115,8 +126,9 @@ in
 
         fef = {
           body = ''
-            set dir (or $argv[1] .)
-            set selected_file ( ${pkgs.ripgrep}/bin/rg --files $dir \
+            set -l dir .
+            set -q argv[1]; and set dir "$argv[1]"
+            set selected_file ( ${pkgs.ripgrep}/bin/rg --files -- "$dir" \
                 | ${pkgs.fzf}/bin/fzf --preview "${pkgs.bat}/bin/bat --style=numbers --color=always {}" )
 
             if test -n "$selected_file"
@@ -136,17 +148,17 @@ in
               set archive_lower (string lower -- "$archive")
               switch "$archive_lower"
                 case '*.zip'
-                  ${_ pkgs.unzip} "$archive"; or return $status
+                  ${getExe pkgs.unzip} "$archive"; or return $status
                 case '*.tar.gz' '*.tgz'
-                  ${_ pkgs.gnutar} --use-compress-program=${_ pkgs.gzip} -xf "$archive"; or return $status
+                  ${getExe pkgs.gnutar} --use-compress-program=${getExe pkgs.gzip} -xf "$archive"; or return $status
                 case '*.tar.bz2' '*.tbz2'
-                  ${_ pkgs.gnutar} --use-compress-program=${lib.getExe' pkgs.bzip2 "bzip2"} -xf "$archive"; or return $status
+                  ${getExe pkgs.gnutar} --use-compress-program=${lib.getExe' pkgs.bzip2 "bzip2"} -xf "$archive"; or return $status
                 case '*.tar.xz' '*.txz'
-                  ${_ pkgs.gnutar} --use-compress-program=${lib.getExe' pkgs.xz "xz"} -xf "$archive"; or return $status
+                  ${getExe pkgs.gnutar} --use-compress-program=${lib.getExe' pkgs.xz "xz"} -xf "$archive"; or return $status
                 case '*.tar.zst' '*.tzst'
-                  ${_ pkgs.gnutar} --use-compress-program=${_ pkgs.zstd} -xf "$archive"; or return $status
+                  ${getExe pkgs.gnutar} --use-compress-program=${getExe pkgs.zstd} -xf "$archive"; or return $status
                 case '*.rar'
-                  ${_ pkgs.unrar} x "$archive"; or return $status
+                  ${getExe pkgs.unrar} x "$archive"; or return $status
                 case '*'
                   printf 'extract: unsupported archive format: %s\n' "$archive" >&2
                   return 2
@@ -158,9 +170,9 @@ in
         run = "nix run nixpkgs#$argv[1] -- $argv[2..-1]";
         "watchLive" =
           let
-            args = "--hwdec=dxva2 --gpu-context=d3d11 --no-keepaspect-window --keep-open=no --force-window=yes --force-seekable=yes --hr-seek=yes --hr-seek-framedrop=yes";
+            args = "--hwdec=auto --no-keepaspect-window --keep-open=no --force-window=yes --force-seekable=yes --hr-seek=yes --hr-seek-framedrop=yes";
           in
-          "${_ pkgs.streamlink} --player ${_ pkgs.mpv} --twitch-disable-hosting --twitch-low-latency --player-args \"${args}\" --player-continuous-http --player-no-close --hls-live-edge 2 --stream-segment-threads 2 --retry-open 15 --retry-streams 15 $argv best -a --ontop -a --no-border";
+          "${getExe pkgs.streamlink} --player ${getExe pkgs.mpv} --twitch-disable-hosting --twitch-low-latency --player-args \"${args}\" --player-continuous-http --player-no-close --hls-live-edge 2 --stream-segment-threads 2 --retry-open 15 --retry-streams 15 $argv best -a --ontop -a --no-border";
       };
     };
   };
