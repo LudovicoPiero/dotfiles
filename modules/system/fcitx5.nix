@@ -18,6 +18,11 @@ in
 
   # Manage just these files so Fcitx can still write its other settings.
   hm.xdg.configFile = {
+    "fcitx5/config".text = ''
+      [Hotkey/TriggerKeys]
+      0=Hiragana_Katakana
+    '';
+
     "fcitx5/profile".text = ''
       [Groups/0]
       Name=Default
