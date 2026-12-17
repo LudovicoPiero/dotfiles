@@ -9,6 +9,7 @@
     ./gpg.nix
     ./mako.nix
     ./neovim
+    ./ssh.nix
     ./themes
     ./waybar.nix
     ./xdg.nix
