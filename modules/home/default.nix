@@ -23,6 +23,7 @@
       difftastic
       vesktop
       inputs.self.packages.${stdenv.hostPlatform.system}.albion-online
+      inputs.self.packages.${stdenv.hostPlatform.system}.monochrome-desktop
     ];
   };
 }
