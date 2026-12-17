@@ -3,38 +3,12 @@ _: {
     programs.firefox = {
       profiles.ludovico = {
         settings = {
-          "browser.tabs.drawInTitlebar" = true;
-          "layers.acceleration.force-enabled" = true;
+          "browser.tabs.inTitlebar" = 1;
+          "layers.acceleration.force-enabled" = false;
           "mozilla.widget.use-argb-visuals" = true;
 
-          "gnomeTheme.systemIcons" = false;
-          "gnomeTheme.oledBlack" = true;
-          "gnomeTheme.swapTabClose" = false;
+          "browser.cache.disk.enable" = true;
 
-          "gfx.content.skia-font-cache-size" = 32;
-          "gfx.webrender.layer-compositor" = true;
-          "gfx.canvas.accelerated.cache-items" = 32768;
-          "gfx.canvas.accelerated.cache-size" = 4096;
-          "webgl.max-size" = 16384;
-          "browser.cache.disk.enable" = false;
-          "browser.cache.memory.capacity" = 131072;
-          "browser.cache.memory.max_entry_size" = 20480;
-          "browser.sessionhistory.max_total_viewers" = 4;
-          "browser.sessionstore.max_tabs_undo" = 10;
-          "media.memory_cache_max_size" = 262144;
-          "media.memory_caches_combined_limit_kb" = 1048576;
-          "media.cache_readahead_limit" = 600;
-          "media.cache_resume_threshold" = 300;
-          "image.cache.size" = 10485760;
-          "image.mem.decode_bytes_at_a_time" = 65536;
-          "network.http.max-connections" = 1800;
-          "network.http.max-persistent-connections-per-server" = 10;
-          "network.http.max-urgent-start-excessive-connections-per-host" = 5;
-          "network.http.request.max-start-delay" = 5;
-          "network.http.pacing.requests.enabled" = false;
-          "network.dnsCacheEntries" = 10000;
-          "network.dnsCacheExpiration" = 3600;
-          "network.ssl_tokens_cache_capacity" = 10240;
           "network.http.speculative-parallel-limit" = 0;
           "network.dns.disablePrefetch" = true;
           "network.dns.disablePrefetchFromHTTPS" = true;
@@ -46,7 +20,7 @@ _: {
           "browser.download.start_downloads_in_tmp_dir" = true;
           "browser.uitour.enabled" = false;
           "privacy.globalprivacycontrol.enabled" = true;
-          "security.OCSP.enabled" = 0;
+          "security.OCSP.enabled" = 1;
           "privacy.antitracking.isolateContentScriptResources" = true;
           "security.csp.reporting.enabled" = false;
           "security.ssl.treat_unsafe_negotiation_as_broken" = true;
@@ -73,7 +47,7 @@ _: {
           "network.http.referer.XOriginTrimmingPolicy" = 2;
           "privacy.userContext.ui.enabled" = true;
           "pdfjs.enableScripting" = false;
-          "browser.safebrowsing.downloads.remote.enabled" = false;
+          "browser.safebrowsing.downloads.remote.enabled" = true;
           "permissions.default.desktop-notification" = 2;
           "permissions.default.geo" = 2;
           "geo.provider.network.url" = "https://beacondb.net/v1/geolocate";
@@ -92,10 +66,6 @@ _: {
           "toolkit.telemetry.updatePing.enabled" = false;
           "toolkit.telemetry.bhrPing.enabled" = false;
           "toolkit.telemetry.firstShutdownPing.enabled" = false;
-          "toolkit.telemetry.coverage.opt-out" = true;
-          "toolkit.coverage.opt-out" = true;
-          "toolkit.coverage.endpoint.base" = "";
-          "browser.newtabpage.activity-stream.feeds.telemetry" = false;
           "browser.newtabpage.activity-stream.telemetry" = false;
           "datareporting.usage.uploadEnabled" = false;
           "app.shield.optoutstudies.enabled" = false;
@@ -126,7 +96,7 @@ _: {
           "browser.ml.linkPreview.enabled" = false;
           "full-screen-api.transition-duration.enter" = "0 0";
           "full-screen-api.transition-duration.leave" = "0 0";
-          "full-screen-api.warning.timeout" = 0;
+          "full-screen-api.warning.timeout" = 1500;
           "browser.urlbar.trending.featureGate" = false;
           "browser.newtabpage.activity-stream.default.sites" = "";
           "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
@@ -142,7 +112,6 @@ _: {
 
           "network.captive-portal-service.enabled" = false;
           "network.connectivity-service.enabled" = false;
-          "plugins.hide_infobar_for_missing_plugin" = true;
           "extensions.systemAddon.update.enabled" = false;
 
           "apz.overscroll.enabled" = true;
@@ -158,7 +127,8 @@ _: {
           "general.smoothScroll.stopDecelerationWeighting" = "1";
           "mousewheel.default.delta_multiplier_y" = 300;
 
-          "browser.search.suggest.enabled" = true;
+          "browser.search.suggest.enabled" = false;
+          "browser.urlbar.suggest.searches" = false;
           "identity.fxaccounts.enabled" = false;
           "browser.firefox-view.feature-tour" = "{\"screen\":\"\",\"complete\":true}";
           "signon.rememberSignons" = false;
@@ -167,11 +137,7 @@ _: {
           "urlclassifier.trackingSkipURLs" = "";
           "urlclassifier.features.socialtracking.skipURLs" = "";
           "network.trr.mode" = 2;
-          "network.trr.max-fails" = 5;
           "network.trr.uri" = "https://dns.nextdns.io/518d18/nixos-firefox";
-          "network.trr.resolvers" =
-            "[{ \"name\": \"Cloudflare\", \"url\": \"https://mozilla.cloudflare-dns.com/dns-query\" },{ \"name\": \"NextDNS\", \"url\": \"https://trr.dns.nextdns.io/\" }, {\"name\":\"Tiarap\", \"url\": \"https://doh.tiarap.org/dns-query\"}]";
-          "network.trr.bootstrapAddress" = "1.1.1.1";
           "accessibility.typeaheadfind.enablesound" = false;
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
           "browser.uidensity" = 0;
