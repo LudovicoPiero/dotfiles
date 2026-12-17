@@ -34,13 +34,7 @@
       };
     in
     {
-      home.packages = with pkgs; [
-        imv
-        mpv
-        telegram-desktop
-        thunderbird
-        zathura
-      ];
+      home.packages = [ pkgs.telegram-desktop ];
 
       xdg = {
         enable = true;

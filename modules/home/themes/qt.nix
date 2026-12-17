@@ -1,19 +1,17 @@
-{ pkgs, ... }: {
-  hm = {
-    qt = {
+{ pkgs, theme, ... }: {
+  hm.qt = {
+    enable = true;
+    platformTheme.name = "gtk3";
+    style.name = "kvantum";
+    kvantum = {
       enable = true;
-      platformTheme.name = "kvantum";
-      style.name = "kvantum";
+      themes = [
+        (pkgs.catppuccin-kvantum.override {
+          variant = theme.flavor;
+          inherit (theme) accent;
+        })
+      ];
+      settings.General.theme = theme.portName;
     };
-
-    home.packages = [
-      pkgs.libsForQt5.qtstyleplugin-kvantum
-      pkgs.whitesur-kde
-    ];
-
-    xdg.configFile."Kvantum/kvantum.kvconfig".text = ''
-      [General]
-      theme=WhiteSurDark
-    '';
   };
 }

@@ -1,4 +1,4 @@
-{
+{ hex }: {
   general = {
     gaps_in = 2;
     gaps_out = 2;
@@ -6,12 +6,12 @@
     col = {
       active_border = {
         colors = [
-          "rgba(33ccffee)"
-          "rgba(00ff99ee)"
+          "rgba(${hex.mauve}ee)"
+          "rgba(${hex.blue}ee)"
         ];
         angle = 45;
       };
-      inactive_border = "rgba(595959aa)";
+      inactive_border = "rgba(${hex.surface1}aa)";
     };
     resize_on_border = false;
     allow_tearing = false;

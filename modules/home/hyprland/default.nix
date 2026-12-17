@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  theme,
   ...
 }:
 let
@@ -17,6 +18,7 @@ let
   makoBin = lib.getExe pkgs.mako;
   swaybgBin = lib.getExe pkgs.swaybg;
   waybarBin = lib.getExe pkgs.waybar;
+  thunderbirdBin = lib.getExe config.hm.programs.thunderbird.finalPackage;
   # Home Manager represents positional Lua arguments with _args.
   args = first: second: {
     _args = [
@@ -26,11 +28,8 @@ let
   };
 in
 {
-  hm = import ./idle.nix { inherit hyprlockBin; } // {
-    home.packages = with pkgs; [
-      cliphist
-      rose-pine-hyprcursor
-    ];
+  hm = import ./idle.nix { inherit hyprlockBin theme; } // {
+    home.packages = [ pkgs.cliphist ];
 
     wayland.windowManager.hyprland = {
       enable = true;
@@ -45,6 +44,7 @@ in
           inherit
             pkgs
             lib
+            theme
             menu
             wlCopy
             hyprlockBin
@@ -60,17 +60,12 @@ in
           menu._var = menu;
           mainMod._var = "SUPER";
 
-          env = [
-            (args "XCURSOR_SIZE" "24")
-            (args "HYPRCURSOR_THEME" "rose-pine-hyprcursor")
-            (args "HYPRCURSOR_SIZE" "24")
-          ];
-
           on = {
             _args = [
               "hyprland.start"
               (lua ''
                 function()
+                  hl.exec_cmd("${thunderbirdBin}", { workspace = "10 silent" })
                   hl.exec_cmd("${makoBin}")
                   hl.exec_cmd("${waybarBin}")
                   hl.exec_cmd("${config.i18n.inputMethod.package}/bin/fcitx5 -d")
@@ -84,7 +79,7 @@ in
 
           config = [
             (
-              import ./appearance.nix
+              import ./appearance.nix { inherit (theme) hex; }
               // {
                 input = {
                   kb_layout = config.services.xserver.xkb.layout;

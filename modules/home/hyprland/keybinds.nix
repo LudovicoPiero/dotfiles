@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  theme,
   menu,
   wlCopy,
   hyprlockBin,
@@ -14,6 +15,7 @@ let
       inherit
         pkgs
         lib
+        theme
         menu
         wlCopy
         hyprlockBin

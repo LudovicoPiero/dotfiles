@@ -1,8 +1,8 @@
-_: {
+{ theme, ... }: {
   programs.nvf.settings.vim.theme = {
     enable = true;
-    name = "tokyonight";
-    style = "night";
+    name = "catppuccin";
+    style = theme.flavor;
     transparent = false;
   };
 }

@@ -2,6 +2,7 @@
   pkgs,
   lib,
   inputs,
+  theme,
   ...
 }:
 let
@@ -23,14 +24,10 @@ in
       package = inputs.nix-index-database.packages.${pkgs.stdenv.hostPlatform.system}.nix-index-with-db;
     };
 
-    programs.starship.enable = true;
     programs.zoxide = {
       enable = true;
     };
 
-    programs.fzf = {
-      enable = true;
-    };
     programs.direnv = {
       enable = true;
       nix-direnv.enable = true;
@@ -40,6 +37,8 @@ in
       enable = true;
 
       interactiveShellInit = ''
+        fish_config theme choose ${theme.slug}
+
         # Disable greeting
         function fish_greeting
         end

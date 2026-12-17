@@ -31,6 +31,32 @@ in
         touch "$out"
       '';
 
+  theme =
+    let
+      inherit (home) gtk qt;
+      gtkPath = theme: "${theme.package}/share/themes/${theme.name}";
+      kvantum = qt.kvantum.settings.General.theme;
+      cursor = home.home.pointerCursor;
+    in
+    pkgs.runCommand "check-desktop-theme"
+      {
+        FZF_DEFAULT_OPTS = home.home.sessionVariables.FZF_DEFAULT_OPTS;
+      }
+      ''
+        test -s "${gtkPath gtk.gtk2.theme}/gtk-2.0/gtkrc"
+        test -s "${gtkPath gtk.gtk3.theme}/gtk-3.0/gtk.css"
+        test -s "${gtkPath gtk.gtk4.theme}/gtk-4.0/gtk.css"
+        test -s "${home.xdg.configFile.Kvantum.source}/${kvantum}/${kvantum}.kvconfig"
+        test -s "${home.xdg.configFile.Kvantum.source}/${kvantum}/${kvantum}.svg"
+        test -s "${cursor.package}/share/icons/${cursor.name}/manifest.hl"
+        test -s "${cursor.package}/share/icons/${cursor.name}/cursors/left_ptr"
+        ${pkgs.lib.getExe home.programs.fuzzel.package} --check-config --config=${
+          home.xdg.configFile."fuzzel/fuzzel.ini".source
+        }
+        echo test | ${pkgs.lib.getExe home.programs.fzf.package} --filter test
+        touch "$out"
+      '';
+
   formatting = pkgs.runCommand "check-nix-format" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
     find ${src} -name '*.nix' -type f -exec nixfmt --check {} +
     touch "$out"

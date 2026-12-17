@@ -1,7 +1,27 @@
-{ inputs, pkgs, ... }: {
+{
+  inputs,
+  pkgs,
+  theme,
+  ...
+}:
+let
+  sddmTheme = pkgs.catppuccin-sddm.override {
+    inherit (theme) flavor accent;
+    font = "Inter";
+  };
+in
+{
   services = {
-    displayManager.sddm.enable = true;
-    displayManager.sddm.wayland.enable = true;
+    displayManager.sddm = {
+      enable = true;
+      wayland.enable = true;
+      theme = "${sddmTheme}/share/sddm/themes/${theme.portName}";
+      extraPackages = [ pkgs.kdePackages.qtsvg ];
+      settings.Theme = {
+        CursorTheme = theme.cursor.name;
+        CursorSize = theme.cursor.size;
+      };
+    };
 
     gvfs.enable = true; # Mount, trash, and other functionalities
     tumbler.enable = true; # Thumbnail support for images
@@ -60,6 +80,7 @@
   };
 
   environment.systemPackages = with pkgs; [
+    theme.cursor.package
     wget
     teavpn2
     pavucontrol

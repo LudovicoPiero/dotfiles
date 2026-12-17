@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  theme,
+  ...
+}:
 let
   layout = config.services.xserver.xkb.layout;
 in
@@ -40,8 +45,8 @@ in
     '';
 
     "fcitx5/conf/classicui.conf".text = ''
-      Theme=catppuccin-mocha-mauve
-      DarkTheme=catppuccin-mocha-mauve
+      Theme=${theme.portName}
+      DarkTheme=${theme.portName}
     '';
   };
 }

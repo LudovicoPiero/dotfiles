@@ -1,11 +1,14 @@
-{ ... }:
+{ theme, ... }:
+let
+  inherit (theme) colors;
+in
 {
   hm.services.mako = {
     enable = true;
     settings = {
       anchor = "top-right";
-      background-color = "#1e1e2e";
-      border-color = "#cba6f7";
+      background-color = colors.base;
+      border-color = colors.mauve;
       border-radius = 8;
       border-size = 2;
       default-timeout = 5000;
@@ -15,8 +18,9 @@
       margin = 10;
       max-visible = 5;
       padding = 10;
-      progress-color = "over #b4befe";
-      text-color = "#cdd6f4";
+      progress-color = "over ${colors.surface1}";
+      text-color = colors.text;
+      "urgency=critical".border-color = colors.red;
     };
   };
 }

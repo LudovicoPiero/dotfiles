@@ -1,8 +1,9 @@
-_: {
+{ theme, ... }: {
   hm = {
     programs.ghostty = {
       enable = true;
       settings = {
+        theme = theme.name;
         font-family = "Iosevka q";
         font-size = 15;
         background-opacity = 1.0;

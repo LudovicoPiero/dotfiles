@@ -1,4 +1,8 @@
-{ hyprlockBin }: {
+{ hyprlockBin, theme }:
+let
+  inherit (theme) hex;
+in
+{
   services.hypridle = {
     enable = true;
     settings = {
@@ -21,5 +25,19 @@
     };
   };
 
-  programs.hyprlock.enable = true;
+  programs.hyprlock = {
+    enable = true;
+    settings = {
+      background.color = "rgb(${hex.base})";
+      input-field = {
+        inner_color = "rgb(${hex.mantle})";
+        outer_color = "rgb(${hex.mauve})";
+        font_color = "rgb(${hex.text})";
+        check_color = "rgb(${hex.green})";
+        fail_color = "rgb(${hex.red})";
+        capslock_color = "rgb(${hex.yellow})";
+        fade_on_empty = false;
+      };
+    };
+  };
 }

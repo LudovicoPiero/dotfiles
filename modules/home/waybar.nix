@@ -1,5 +1,11 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  theme,
+  ...
+}:
 let
+  inherit (theme) colors;
   media = lib.getExe (import ./media.nix { inherit pkgs; });
   notify = "${pkgs.libnotify}/bin/notify-send -a Battery";
 in
@@ -124,22 +130,34 @@ in
       }
 
       window#waybar {
-        background: #222222;
-        color: #eeeeee;
+        background: ${colors.base};
+        color: ${colors.text};
       }
 
       #workspaces button {
         padding: 0 8px;
-        color: #eeeeee;
+        color: ${colors.text};
         background: transparent;
       }
 
-      #workspaces button.active {
-        background: #555555;
+      #workspaces button:hover {
+        background: ${colors.surface0};
       }
 
-      #battery.discharging.warning { color: #f9e2af; }
-      #battery.discharging.critical { color: #f38ba8; }
+      #workspaces button.active {
+        background: ${colors.mauve};
+        color: ${colors.crust};
+      }
+
+      #workspaces button.urgent {
+        background: ${colors.red};
+        color: ${colors.crust};
+      }
+
+      #battery.charging { color: ${colors.green}; }
+      #battery.discharging.warning { color: ${colors.yellow}; }
+      #battery.discharging.critical { color: ${colors.red}; }
+      #wireplumber.muted { color: ${colors.peach}; }
 
       #bluetooth,
       #wireplumber,
