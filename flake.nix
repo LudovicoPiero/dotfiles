@@ -38,9 +38,6 @@
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
     chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
-
-    aagl.url = "github:an-anime-team/anime-games-launcher";
-    aagl.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -62,7 +59,7 @@
         src = inputs.self.outPath;
         home = inputs.self.nixosConfigurations.nixosbtw.config.home-manager.users.vo;
       };
-      packages.${system} = import ./packages { callPackage = pkgs.callPackage; };
+      packages.${system} = import ./packages { inherit (pkgs) callPackage; };
       nixosConfigurations = import ./hosts/default.nix inputs;
     };
 
