@@ -4,12 +4,20 @@
   theme,
   menu,
   wlCopy,
+  stash,
   hyprlockBin,
 }:
 let
   grimBin = lib.getExe pkgs.grim;
   slurpBin = lib.getExe pkgs.slurp;
   hyprshutdownBin = lib.getExe pkgs.hyprshutdown;
+  clipboard = pkgs.writeShellScript "clipboard" ''
+    set -euo pipefail
+    id="$(${stash} list --format tsv | ${menu} --dmenu --only-match --accept-nth=1)" || exit 0
+    [[ -n "$id" ]] || exit 0
+    ${stash} decode "$id" | ${wlCopy}
+  '';
+
   screenshot = pkgs.writeShellScript "screenshot" ''
     set -euo pipefail
     options=()
@@ -44,5 +52,5 @@ let
   '';
 in
 {
-  inherit screenshot powerMenu;
+  inherit clipboard screenshot powerMenu;
 }

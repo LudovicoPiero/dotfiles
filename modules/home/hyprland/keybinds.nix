@@ -5,7 +5,7 @@
   menu,
   wlCopy,
   hyprlockBin,
-  cliphistBin,
+  stash,
   args,
   lua,
 }:
@@ -18,10 +18,12 @@ let
         theme
         menu
         wlCopy
+        stash
         hyprlockBin
         ;
     })
     screenshot
+    clipboard
     powerMenu
     ;
   media = lib.getExe (import ../media.nix { inherit pkgs; });
@@ -73,7 +75,7 @@ in
     (bind "Return" "exec_cmd(terminal)")
     (bind "E" "exec_cmd(fileManager)")
     (bind "P" "exec_cmd(menu)")
-    (bind "SHIFT + P" ''exec_cmd("${cliphistBin} list | ${menu} --dmenu | ${cliphistBin} decode | ${wlCopy}")'')
+    (bind "SHIFT + P" ''exec_cmd("${clipboard}")'')
 
     # Window management
     (bind "W" "window.close()")

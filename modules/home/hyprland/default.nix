@@ -11,9 +11,7 @@ let
   terminal = lib.getExe pkgs.ghostty;
   fileManager = lib.getExe pkgs.thunar;
   menu = lib.getExe pkgs.fuzzel;
-  cliphistBin = lib.getExe pkgs.cliphist;
   wlCopy = lib.getExe' pkgs.wl-clipboard "wl-copy";
-  wlPaste = lib.getExe' pkgs.wl-clipboard "wl-paste";
   hyprlockBin = lib.getExe pkgs.hyprlock;
   makoBin = lib.getExe pkgs.mako;
   swaybgBin = lib.getExe pkgs.swaybg;
@@ -28,9 +26,9 @@ let
   };
 in
 {
-  hm = import ./idle.nix { inherit hyprlockBin theme; } // {
-    home.packages = [ pkgs.cliphist ];
+  services.stash-clipboard.enable = true;
 
+  hm = import ./idle.nix { inherit hyprlockBin theme; } // {
     wayland.windowManager.hyprland = {
       enable = true;
       configType = "lua";
@@ -48,10 +46,10 @@ in
             menu
             wlCopy
             hyprlockBin
-            cliphistBin
             args
             lua
             ;
+          stash = lib.getExe config.services.stash-clipboard.package;
         }
         // {
           window_rule = import ./window-rules.nix;
@@ -70,8 +68,6 @@ in
                   hl.exec_cmd("${waybarBin}")
                   hl.exec_cmd("${config.i18n.inputMethod.package}/bin/fcitx5 -d")
                   hl.exec_cmd("${swaybgBin} -i ${../../../assets/wallpaper.png} -m fill")
-                  hl.exec_cmd("${wlPaste} --type text --watch ${cliphistBin} store")
-                  hl.exec_cmd("${wlPaste} --type image --watch ${cliphistBin} store")
                 end
               '')
             ];
