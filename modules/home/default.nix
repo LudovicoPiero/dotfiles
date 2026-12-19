@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./beer.nix
     ./firefox
     ./fish.nix
     ./ghostty.nix

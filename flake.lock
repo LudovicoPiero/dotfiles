@@ -54,6 +54,26 @@
         "type": "github"
       }
     },
+    "beer": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797610339,
+        "narHash": "sha256-QY/+Zxu4jcOTjMOR9O1v22dFyp/ARGU4i/IvaNWjvY4=",
+        "ref": "refs/heads/main",
+        "rev": "0c72a35b4d8e35cfe3ea909b082b9c8efe7cd14f",
+        "revCount": 360,
+        "type": "git",
+        "url": "https://git.notashelf.dev/notashelf/beer"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.notashelf.dev/notashelf/beer"
+      }
+    },
     "chaotic": {
       "inputs": {
         "flake-schemas": "flake-schemas",
@@ -679,6 +699,7 @@
     "root": {
       "inputs": {
         "basix": "basix",
+        "beer": "beer",
         "chaotic": "chaotic",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager_2",

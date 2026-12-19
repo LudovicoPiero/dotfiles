@@ -3,12 +3,13 @@
   pkgs,
   config,
   theme,
+  inputs,
   ...
 }:
 let
   lua = lib.generators.mkLuaInline;
 
-  terminal = lib.getExe pkgs.ghostty;
+  terminal = lib.getExe inputs.beer.packages.${pkgs.stdenv.hostPlatform.system}.beer;
   fileManager = lib.getExe pkgs.thunar;
   menu = lib.getExe pkgs.fuzzel;
   wlCopy = lib.getExe' pkgs.wl-clipboard "wl-copy";
