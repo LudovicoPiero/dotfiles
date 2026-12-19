@@ -12,6 +12,7 @@
     ./neovim
     ./ssh.nix
     ./themes
+    ./tmux.nix
     ./waybar.nix
     ./xdg.nix
   ];
