@@ -15,11 +15,11 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "monochrome-desktop";
-  version = "2.0.58";
+  version = "2.0.62";
 
   src = fetchurl {
     url = "https://github.com/monochrome-music/desktop-app/releases/download/v${finalAttrs.version}/Monochrome.Desktop_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-NQWOz/66Jh6FpcC/MxpqdVctaNgKbimeeK46igjKAp4=";
+    hash = "sha256-Q5N8AnMA0Tk2eCZWve9RQFw2r+lPBqTxpiHGHvmijwQ=";
   };
 
   nativeBuildInputs = [
