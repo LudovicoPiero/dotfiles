@@ -24,6 +24,14 @@ in
         blink = false;
       };
 
+      # Distinguish tmux pane navigation from unshifted Ctrl keys.
+      text-bindings = {
+        "Ctrl+Shift+H" = "\\e[9001~";
+        "Ctrl+Shift+J" = "\\e[9002~";
+        "Ctrl+Shift+K" = "\\e[9003~";
+        "Ctrl+Shift+L" = "\\e[9004~";
+      };
+
       tabs = {
         enabled = true;
         hide-when-single = true;
