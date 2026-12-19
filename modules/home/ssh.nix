@@ -5,9 +5,19 @@ _: {
   hm = { config, ... }: {
     programs.ssh = {
       enable = true;
-      matchBlocks."*" = {
-        addKeysToAgent = "yes";
-        identityFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
+      enableDefaultConfig = false;
+      settings."*" = {
+        AddKeysToAgent = "yes";
+        IdentityFile = "${config.home.homeDirectory}/.ssh/id_ed25519";
+        ForwardAgent = false;
+        Compression = false;
+        ServerAliveInterval = 0;
+        ServerAliveCountMax = 3;
+        HashKnownHosts = false;
+        UserKnownHostsFile = "~/.ssh/known_hosts";
+        ControlMaster = "no";
+        ControlPath = "~/.ssh/master-%r@%n:%p";
+        ControlPersist = "no";
       };
     };
   };
