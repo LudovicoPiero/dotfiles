@@ -5,7 +5,7 @@
     ./beer.nix
     ./firefox
     ./fish.nix
-    ./ghostty.nix
+    # ./ghostty.nix
     ./git.nix
     ./gpg.nix
     ./mako.nix
