@@ -25,6 +25,12 @@
       xkb.layout = "jp";
     };
 
+    tailscale = {
+      enable = true;
+      openFirewall = true;
+      useRoutingFeatures = "client";
+    };
+
     thermald.enable = true;
     power-profiles-daemon.enable = true;
     upower.enable = true;
@@ -60,9 +66,11 @@
   };
 
   home-manager.users.vo = {
-    home.username = "vo";
-    home.homeDirectory = "/home/vo";
-    home.stateVersion = "26.11";
+    home = {
+      username = "vo";
+      homeDirectory = "/home/vo";
+      stateVersion = "26.11";
+    };
   };
 
   system.stateVersion = "26.11";
