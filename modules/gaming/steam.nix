@@ -5,7 +5,10 @@
     enable = true;
     gamescopeSession.enable = true;
     extraPackages = [ pkgs.mangohud ];
-    extraCompatPackages = [ pkgs.proton-ge-bin ];
+    extraCompatPackages = [
+      pkgs.proton-ge-bin
+      pkgs.dwproton-bin
+    ];
   };
 
   programs.gamemode.enable = true;
