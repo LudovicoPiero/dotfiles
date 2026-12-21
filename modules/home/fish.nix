@@ -136,6 +136,19 @@ in
           '';
         };
 
+        # Example: ns dig ncdu btop
+        ns = {
+          body = ''
+            if test (count $argv) -eq 0
+              printf 'Usage: ns <package> [...]\n' >&2
+              return 2
+            end
+
+            echo "Starting nix shell with packages: $argv"
+            nix shell nixpkgs#$argv --command fish
+          '';
+        };
+
         extract = {
           body = ''
             if test (count $argv) -eq 0
