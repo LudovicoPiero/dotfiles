@@ -100,8 +100,10 @@ jobs:
             extra-substituters = https://nyx-cache.chaotic.cx/ http://100.122.165.0:8088/lewdo
             extra-trusted-public-keys = nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk= lewdo:uB/LVPCDd6Yk2Zhr/RBH8RatWfXct7sytXN3rYelbTM=
 
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+
       - name: Install Attic client
-        run: nix profile install nixpkgs#attic-client
+        run: nix profile add nixpkgs#attic-client
 
       - name: Build all derivation outputs
         env:
