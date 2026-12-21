@@ -1,0 +1,68 @@
+name: Test Attic Connection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:ci
+          args: --accept-dns=false
+
+      - name: Check Attic connectivity
+        run: |
+          curl -fsS --max-time 15 \
+            http://100.122.165.0:8088/lewdo/nix-cache-info
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = http://100.122.165.0:8088/lewdo
+            extra-trusted-public-keys = lewdo:uB/LVPCDd6Yk2Zhr/RBH8RatWfXct7sytXN3rYelbTM=
+
+      - name: Install Attic client
+        run: nix profile add nixpkgs#attic-client
+
+      - name: Login to Attic
+        env:
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}
+        run: |
+          attic login oracle \
+            http://100.122.165.0:8088 \
+            "$ATTIC_TOKEN"
+
+      - name: Check cache
+        run: attic cache info oracle:lewdo
+
+      - name: Build test derivation
+        run: |
+          nix build --impure --expr '
+            let
+              pkgs = (builtins.getFlake "nixpkgs").legacyPackages.x86_64-linux;
+            in
+              pkgs.writeText "lewdo-github-test" "Hello from GitHub Actions!"
+          '
+
+      - name: Push to Attic
+        run: |
+          attic push oracle:lewdo "$(readlink -f result)"
+
+      - name: Verify remote cache
+        run: |
+          nix store verify \
+            --store http://100.122.165.0:8088/lewdo \
+            --sigs-needed 1 \
+            "$(readlink -f result)"
