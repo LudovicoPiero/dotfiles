@@ -23,6 +23,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://nyx-cache.chaotic.cx/
+            extra-trusted-public-keys = nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk=
       - id: targets
         name: Discover x86_64-linux targets
         shell: bash
@@ -93,8 +97,8 @@ jobs:
         uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: |
-            extra-substituters = http://100.122.165.0:8088/lewdo
-            extra-trusted-public-keys = lewdo:uB/LVPCDd6Yk2Zhr/RBH8RatWfXct7sytXN3rYelbTM=
+            extra-substituters = https://nyx-cache.chaotic.cx/ http://100.122.165.0:8088/lewdo
+            extra-trusted-public-keys = nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk= lewdo:uB/LVPCDd6Yk2Zhr/RBH8RatWfXct7sytXN3rYelbTM=
 
       - name: Install Attic client
         run: nix profile install nixpkgs#attic-client
@@ -126,7 +130,8 @@ jobs:
           attic push oracle:lewdo "${paths[@]}"
           for path in "${paths[@]}"; do
             if ! nix path-info --store http://100.122.165.0:8088/lewdo "$path"; then
-              nix path-info --store https://cache.nixos.org "$path"
+              nix path-info --store https://cache.nixos.org "$path" ||
+                nix path-info --store https://nyx-cache.chaotic.cx/ "$path"
             fi
           done
 
