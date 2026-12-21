@@ -17,5 +17,8 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31
         with:
+          extra_nix_config: |
+            extra-substituters = https://nyx-cache.chaotic.cx/
+            extra-trusted-public-keys = nyx-cache.chaotic.cx:dJxTrgMC3V3cFfyIiBQDQorG6k1LsqurH/srpMSq7qk=
           github_access_token: ${{ github.token }}
       - run: nix flake check --no-update-lock-file --print-build-logs
