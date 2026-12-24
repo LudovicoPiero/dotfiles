@@ -33,10 +33,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nvf = {
-      type = "github";
-      owner = "notashelf";
-      repo = "nvf";
+    mnw.url = "github:Gerg-L/mnw";
+
+    nib = {
+      url = "github:manic-systems/nib";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -47,7 +47,10 @@
 
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
-    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+    chaotic = {
+      url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
@@ -68,6 +71,7 @@
         inherit pkgs;
         src = inputs.self.outPath;
         home = inputs.self.nixosConfigurations.nixosbtw.config.home-manager.users.vo;
+        neovim = inputs.self.nixosConfigurations.nixosbtw.config.programs.mnw.finalPackage;
       };
       packages.${system} = import ./packages { inherit (pkgs) callPackage; };
       nixosConfigurations = import ./hosts/default.nix inputs;

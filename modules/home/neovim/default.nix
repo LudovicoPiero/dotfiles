@@ -1,119 +1,88 @@
-{ inputs, ... }: {
-  imports = [
-    inputs.nvf.nixosModules.default
+{
+  inputs,
+  pkgs,
+  theme,
+  ...
+}:
+{
+  imports = [ inputs.mnw.nixosModules.default ];
 
-    ./autocmds.nix
-    ./cmp.nix
-    ./discord.nix
-    ./editor.nix
-    ./git.nix
-    ./keymaps.nix
-    ./languages.nix
-    ./mini.nix
-    ./fzf-lua.nix
-    ./theme.nix
-    ./trouble.nix
-    ./ui.nix
-    ./which-key.nix
-  ];
+  environment.variables.EDITOR = "nvim";
 
-  programs.nvf = {
+  programs.mnw = {
     enable = true;
-    defaultEditor = true;
+    appName = "nvim";
+    aliases = [
+      "vi"
+      "vim"
+    ];
 
-    settings.vim = {
-      viAlias = true;
-      vimAlias = true;
+    initLua = ''
+      vim.g.colorscheme = "${theme.slug}"
+      vim.g.neovim_config = "${./.}"
+    '';
+    luaFiles = [ "${./.}/init.lua" ];
 
-      clipboard = {
-        enable = true;
-        registers = "unnamedplus";
-        providers = {
-          wl-copy.enable = true;
-          xclip.enable = true;
-        };
-      };
+    # Nix supplies Kickstart's tools and prebuilt plugins, including native extensions.
+    extraBinPath = with pkgs; [
+      fd
+      git
+      ripgrep
+      wl-clipboard
+      xclip
 
-      options = {
-        # UI
-        number = true;
-        relativenumber = true;
-        cursorline = true;
-        signcolumn = "yes";
-        termguicolors = true;
-        showmode = false;
-        scrolloff = 10;
-        colorcolumn = "80,100";
-        laststatus = 3;
+      inputs.nib.packages.${stdenv.hostPlatform.system}.default
+      lua-language-server
+      nixfmt
+      stylua
+      zig
+      zls
+    ];
 
-        # Modern features
-        smoothscroll = true;
-        splitkeep = "screen";
+    plugins.start = with pkgs.vimPlugins; [
+      blink-cmp
+      catppuccin-nvim
+      conform-nvim
+      fidget-nvim
+      friendly-snippets
+      gitsigns-nvim
+      guess-indent-nvim
+      luasnip
+      mini-nvim
+      nvim-lspconfig
+      plenary-nvim
+      telescope-fzf-native-nvim
+      telescope-nvim
+      telescope-ui-select-nvim
+      todo-comments-nvim
+      which-key-nvim
 
-        # Cursor and input
-        mouse = "a";
-        guicursor = "n-v-i-c:block-Cursor";
-        timeoutlen = 300;
+      (nvim-treesitter.withPlugins (p: [
+        p.bash
+        p.c
+        p.diff
+        p.html
+        p.lua
+        p.luadoc
+        p.markdown
+        p.markdown_inline
+        p.nix
+        p.query
+        p.vim
+        p.vimdoc
+        p.zig
+      ]))
 
-        # Indentation
-        expandtab = true;
-        smartindent = true;
-        shiftwidth = 2;
-        tabstop = 2;
-        softtabstop = 2;
-        breakindent = true;
-
-        # Search
-        ignorecase = true;
-        smartcase = true;
-        hlsearch = true;
-        inccommand = "split";
-
-        # Splits
-        splitbelow = true;
-        splitright = true;
-
-        # File and undo
-        undofile = true;
-        swapfile = false;
-        updatetime = 250;
-        exrc = true;
-
-        # Visual characters
-        list = true;
-      };
-
-      globals = {
-        mapleader = " ";
-        maplocalleader = ",";
-      };
-
-      # Injecting complex options not easily expressed as flat primitives
-      luaConfigRC.optionsVisuals = ''
-        vim.opt.winborder = "rounded"
-        vim.opt.fillchars = {
-          eob = " ",
-          vert = "│",
-          fold = " ",
-          diff = "╱",
-        }
-        vim.opt.listchars = {
-          tab = "  ",
-          trail = "·",
-          extends = "›",
-          precedes = "‹",
-          nbsp = "␣",
-        }
-      '';
-
-      # Diagnostics
-      diagnostics.config = {
-        virtual_text = true;
-        signs = true;
-        underline = true;
-        update_in_insert = false;
-        severity_sort = true;
-      };
-    };
+      # Local additions to Kickstart.
+      blink-cmp-copilot
+      copilot-lua
+      diffview-nvim
+      neocord
+      neogit
+      nvim-autopairs
+      oil-nvim
+      toggleterm-nvim
+      trouble-nvim
+    ];
   };
 }

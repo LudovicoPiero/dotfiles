@@ -2,6 +2,7 @@
   pkgs,
   src,
   home,
+  neovim,
 }:
 let
   # Syntax checks only need the generated text, without building every referenced application.
@@ -30,6 +31,18 @@ in
         fish --no-config --no-execute ${fishConfig}
         touch "$out"
       '';
+
+  neovim = pkgs.runCommand "check-neovim" { nativeBuildInputs = [ pkgs.nix.out ]; } ''
+    export HOME="$TMPDIR"
+    echo '{ outputs = _: {}; }' > flake.nix
+    # Neovim can report a startup error and still exit successfully.
+    ${neovim}/bin/nvim --headless -i NONE -n flake.nix \
+      '+lua assert(vim.treesitter.language.add("nix"))' \
+      '+lua assert(vim.fn.maparg("<Space>sf", "n", false, true).callback)' \
+      '+lua assert(vim.wait(10000, function() return #vim.lsp.get_clients({ bufnr = 0, name = "nib" }) == 1 end), "nib did not attach")' \
+      '+if !empty(v:errmsg) | cquit | endif' '+qa!'
+    touch "$out"
+  '';
 
   theme =
     let
