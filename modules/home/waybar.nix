@@ -66,9 +66,11 @@ in
         format = "BT";
         format-off = "";
         format-disabled = "";
-        format-connected = "BT {num_connections}";
+        format-connected = "BT {device_alias}";
+        format-connected-battery = "BT {device_alias} {device_battery_percentage}%";
         tooltip-format-connected = "{device_enumerate}";
         tooltip-format-enumerate-connected = "{device_alias}";
+        tooltip-format-enumerate-connected-battery = "{device_alias} {device_battery_percentage}%";
       };
 
       wireplumber = {
