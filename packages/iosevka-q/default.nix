@@ -1,5 +1,5 @@
 { iosevka }:
-iosevka.override {
+(iosevka.override {
   privateBuildPlan = {
     family = "Iosevka q";
     spacing = "term";
@@ -19,4 +19,10 @@ iosevka.override {
     ligations.inherits = "dlig";
   };
   set = "q";
-}
+}).overrideAttrs
+  (old: {
+    # Pass the target to Iosevka after npm's argument separator.
+    buildPhase =
+      builtins.replaceStrings [ ''--targets ttf::"$pname" --'' ] [ ''-- ttf::"$pname"'' ]
+        old.buildPhase;
+  })
