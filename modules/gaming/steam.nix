@@ -7,7 +7,15 @@
     extraPackages = [ pkgs.mangohud ];
     extraCompatPackages = [
       pkgs.proton-ge-bin
-      pkgs.dwproton-bin
+      (pkgs.dwproton-bin.overrideAttrs (
+        finalAttrs: _: {
+          version = "dwproton-11.0-20";
+          src = pkgs.fetchzip {
+            url = "https://dawn.wine/dawn-winery/dwproton/releases/download/${finalAttrs.version}/${finalAttrs.toolName}.tar.xz";
+            hash = "sha256-1sQ7ryXJ+7YfltXP+0KNEINiMYvI58O9V2sQHm2JLwg=";
+          };
+        }
+      ))
     ];
   };
 
