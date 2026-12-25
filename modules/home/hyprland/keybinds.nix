@@ -128,6 +128,11 @@ in
     (singleBind "XF86AudioPause" "${lib.getExe pkgs.playerctl} play-pause")
     (singleBind "XF86AudioPlay" "${lib.getExe pkgs.playerctl} play-pause")
     (singleBind "XF86AudioPrev" "${lib.getExe pkgs.playerctl} previous")
+
+    # Laptop fallback playback (no media keys)
+    (singleBind (super "ALT + space") "${lib.getExe pkgs.playerctl} play-pause")
+    (singleBind (super "ALT + Left") "${lib.getExe pkgs.playerctl} previous")
+    (singleBind (super "ALT + Right") "${lib.getExe pkgs.playerctl} next")
   ]
   ++ lib.concatMap workspaceBinds (lib.range 1 10);
 
