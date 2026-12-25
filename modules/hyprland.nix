@@ -10,5 +10,7 @@ in
     portalPackage = packages.xdg-desktop-portal-hyprland;
   };
 
+  hm.services.hyprpolkitagent.enable = true;
+
   imports = [ ./home/hyprland ];
 }
