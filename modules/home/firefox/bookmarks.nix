@@ -22,7 +22,7 @@ _: {
                 {
                   name = "Home-Manager";
                   keyword = "hm";
-                  url = "https://rycee.gitlab.io/home-manager/options.html";
+                  url = "https://nix-community.github.io/home-manager/options.xhtml";
                 }
               ];
             }
@@ -59,7 +59,7 @@ _: {
                 {
                   name = "DuckDuckGo";
                   keyword = "dg";
-                  url = "https://DuckDuckGo.com";
+                  url = "https://duckduckgo.com";
                 }
                 {
                   name = "Twitter";
@@ -69,7 +69,7 @@ _: {
                 {
                   name = "YouTube";
                   keyword = "yt";
-                  url = "https://YouTube.com";
+                  url = "https://youtube.com";
                 }
               ];
             }

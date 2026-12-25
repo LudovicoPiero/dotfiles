@@ -35,7 +35,7 @@
 
     services.gpg-agent = {
       enable = true;
-      enableSshSupport = true;
+      enableSshSupport = false;
       defaultCacheTtl = 3600;
       maxCacheTtl = 3600;
       grabKeyboardAndMouse = true;

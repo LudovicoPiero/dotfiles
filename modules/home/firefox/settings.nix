@@ -136,8 +136,6 @@ _: {
           "extensions.formautofill.creditCards.enabled" = false;
           "urlclassifier.trackingSkipURLs" = "";
           "urlclassifier.features.socialtracking.skipURLs" = "";
-          # "network.trr.mode" = 2;
-          # "network.trr.uri" = "https://dns.nextdns.io/518d18/nixos-firefox";
           "accessibility.typeaheadfind.enablesound" = false;
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
           "browser.uidensity" = 0;

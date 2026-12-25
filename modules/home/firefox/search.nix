@@ -78,7 +78,7 @@ _: {
               definedAliases = [ "ghc" ];
             };
             "Github Repos" = {
-              urls = [ { template = "https://Github.com/search?q={searchTerms}&type=repositories"; } ];
+              urls = [ { template = "https://github.com/search?q={searchTerms}&type=repositories"; } ];
               name = "Github Repos";
               definedAliases = [ "ghr" ];
             };

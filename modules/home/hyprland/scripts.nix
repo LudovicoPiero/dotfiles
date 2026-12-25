@@ -6,11 +6,11 @@
   wlCopy,
   stash,
   hyprlockBin,
+  hyprshutdownBin,
 }:
 let
   grimBin = lib.getExe pkgs.grim;
   slurpBin = lib.getExe pkgs.slurp;
-  hyprshutdownBin = lib.getExe pkgs.hyprshutdown;
   clipboard = pkgs.writeShellScript "clipboard" ''
     set -euo pipefail
     id="$(${stash} list --format tsv | ${menu} --dmenu --only-match --accept-nth=1)" || exit 0

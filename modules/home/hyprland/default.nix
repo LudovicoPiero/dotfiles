@@ -14,6 +14,7 @@ let
   menu = lib.getExe pkgs.fuzzel;
   wlCopy = lib.getExe' pkgs.wl-clipboard "wl-copy";
   hyprlockBin = lib.getExe pkgs.hyprlock;
+  hyprshutdownBin = lib.getExe pkgs.hyprshutdown;
   makoBin = lib.getExe pkgs.mako;
   swaybgBin = lib.getExe pkgs.swaybg;
   waybarBin = lib.getExe pkgs.waybar;
@@ -47,6 +48,7 @@ in
             menu
             wlCopy
             hyprlockBin
+            hyprshutdownBin
             args
             lua
             ;
