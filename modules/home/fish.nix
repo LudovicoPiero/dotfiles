@@ -111,13 +111,13 @@ in
           body = ''
             set -l pattern ""
             set -q argv[1]; and set pattern "$argv[1]"
-            set selected_file ( ${pkgs.ripgrep}/bin/rg --no-heading --line-number -- "$pattern" . | \
+            set -l selected_file ( ${pkgs.ripgrep}/bin/rg --no-heading --line-number -- "$pattern" . | \
                 ${pkgs.fzf}/bin/fzf --delimiter : --with-nth 1,2,3 \
                     --preview "${pkgs.bat}/bin/bat --style=numbers --color=always {1} --highlight-line {2}" )
 
             if test -n "$selected_file"
-                set file (string split -f1 ":" $selected_file)
-                set line (string split -f2 ":" $selected_file)
+                set -l file (string split -f1 ":" $selected_file)
+                set -l line (string split -f2 ":" $selected_file)
                 nvim +$line $file
             end
           '';
@@ -127,7 +127,7 @@ in
           body = ''
             set -l dir .
             set -q argv[1]; and set dir "$argv[1]"
-            set selected_file ( ${pkgs.ripgrep}/bin/rg --files -- "$dir" \
+            set -l selected_file ( ${pkgs.ripgrep}/bin/rg --files -- "$dir" \
                 | ${pkgs.fzf}/bin/fzf --preview "${pkgs.bat}/bin/bat --style=numbers --color=always {}" )
 
             if test -n "$selected_file"
@@ -157,7 +157,7 @@ in
             end
 
             for archive in $argv
-              set archive_lower (string lower -- "$archive")
+              set -l archive_lower (string lower -- "$archive")
               switch "$archive_lower"
                 case '*.zip'
                   ${getExe pkgs.unzip} "$archive"; or return $status

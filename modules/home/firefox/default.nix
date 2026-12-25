@@ -25,6 +25,7 @@ in
   hm = {
     programs.firefox = {
       enable = true;
+      package = null; # Installed system-wide.
 
       profiles.ludovico = {
         isDefault = true;

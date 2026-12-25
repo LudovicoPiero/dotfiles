@@ -83,8 +83,7 @@
           rba = "rebase --abort";
           rbc = "rebase --continue";
           rbi = "rebase -i HEAD~5";
-          clean = "!git branch --merged | grep -v '\\*' | xargs -n 1 git branch -d";
-          bdm = "!git branch --merged | grep -v '\\*' | xargs -n 1 git branch -d";
+          bdm = "!git branch --merged | grep -Ev '^(\\*|  (main|master)$)' | xargs -r -n 1 git branch -d";
         };
       };
     };

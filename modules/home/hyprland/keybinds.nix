@@ -5,6 +5,7 @@
   menu,
   wlCopy,
   hyprlockBin,
+  hyprshutdownBin,
   stash,
   args,
   lua,
@@ -20,6 +21,7 @@ let
         wlCopy
         stash
         hyprlockBin
+        hyprshutdownBin
         ;
     })
     screenshot
@@ -86,7 +88,7 @@ in
 
     # Session
     (bind "SHIFT + C" ''exec_cmd("hyprctl reload")'')
-    (bind "SHIFT + E" ''exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")'')
+    (bind "SHIFT + E" ''exec_cmd("${hyprshutdownBin}")'')
     (bind "X" ''exec_cmd("${powerMenu}")'')
 
     # Print copies only. Ctrl and Alt also save a PNG.
