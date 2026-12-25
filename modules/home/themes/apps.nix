@@ -129,19 +129,55 @@ in
       };
     };
 
-    mangohud = {
-      enable = true;
-      settings = {
-        background_color = hex.base;
-        text_color = hex.text;
-        cpu_color = hex.blue;
-        gpu_color = hex.green;
-        ram_color = hex.mauve;
-        vram_color = hex.teal;
-        frametime_color = hex.lavender;
-        engine_color = hex.peach;
-        battery_color = hex.yellow;
-      };
-    };
+    mangohud.enable = true;
   };
+
+  # MangoHud uses file order for the horizontal layout. Home Manager sorts settings by key.
+  hm.xdg.configFile."MangoHud/MangoHud.conf".text = ''
+    legacy_layout=false
+    horizontal
+    horizontal_stretch
+    position=top-center
+    hud_no_margin
+    round_corners=0
+    background_alpha=0.55
+    font_size=18
+    table_columns=20
+
+    # GPU
+    gpu_stats
+    gpu_temp
+    gpu_core_clock
+    gpu_power
+    gpu_color=EF4444
+
+    # VRAM
+    vram
+    gpu_mem_clock
+    vram_color=EF4444
+
+    # CPU
+    cpu_stats
+    cpu_temp
+    cpu_mhz
+    cpu_power
+    cpu_color=F97316
+
+    # RAM
+    ram
+    ram_color=3B82F6
+
+    # Engine & FPS
+    engine_short_names
+    fps
+    frametime=0
+    fps_metrics=avg,0.01
+    frame_timing=1
+    frametime_color=F59E0B
+
+    # Proton / Sync info on the far right
+    wine
+    winesync
+    present_mode
+  '';
 }
