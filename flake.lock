@@ -41,11 +41,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797858019,
-        "narHash": "sha256-sS2JvJEOKCAgnWoD2Q/TJq6xJ+ZLAtkFbSBYzQzDLAg=",
+        "lastModified": 1798119490,
+        "narHash": "sha256-Y8KSCfghsqg7isP/meTvpeaVOpz7PERY6mYjX4Q6BPo=",
         "owner": "NotAShelf",
         "repo": "basix",
-        "rev": "2dab0ce6d5d7d9e0baa2e1ca59e249ded1e71300",
+        "rev": "832eb5b777637fc2685aeb1bc370ba025e94c348",
         "type": "github"
       },
       "original": {
