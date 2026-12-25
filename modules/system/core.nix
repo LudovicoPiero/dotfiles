@@ -70,9 +70,14 @@
         "auto-allocate-uids"
       ];
 
-      # substituters = [ ];
-      # trusted-public-keys = [
-      # ];
+      extra-substituters = [
+        "http://100.122.165.0:8088/lewdo"
+      ];
+      extra-trusted-public-keys = [
+        "lewdo:uB/LVPCDd6Yk2Zhr/RBH8RatWfXct7sytXN3rYelbTM="
+      ];
+      connect-timeout = 5;
+      fallback = true;
     };
   };
 }

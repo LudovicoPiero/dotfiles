@@ -14,6 +14,8 @@
     scale = "1";
   };
 
+  boot.initrd.luks.devices."cryptroot".allowDiscards = true;
+
   networking.hostName = "nixosbtw";
 
   services = {
@@ -31,6 +33,8 @@
       useRoutingFeatures = "client";
     };
 
+    fstrim.enable = true;
+    fwupd.enable = true;
     thermald.enable = true;
     power-profiles-daemon.enable = true;
     upower.enable = true;
