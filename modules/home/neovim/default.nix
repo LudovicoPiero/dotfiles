@@ -16,11 +16,23 @@ let
         vim.g.colorscheme = nil
         vim.g.theme_base16 = ${lib.generators.toLua { } theme.base16}
       '';
+
+  nvimLua = pkgs.linkFarm "nvim-config-lua" [
+    {
+      name = "lua";
+      path = ./lua;
+    }
+  ];
 in
 {
   imports = [ inputs.mnw.nixosModules.default ];
 
   environment.variables.EDITOR = "nvim";
+
+  hm.xdg.configFile."nvim/lua" = {
+    source = ./lua;
+    recursive = true;
+  };
 
   programs.mnw = {
     enable = true;
@@ -52,7 +64,10 @@ in
       zls
     ];
 
-    plugins.start = with pkgs.vimPlugins; [
+    plugins.start = [
+      nvimLua
+    ]
+    ++ (with pkgs.vimPlugins; [
       blink-cmp
       catppuccin-nvim
       tokyonight-nvim
@@ -97,6 +112,6 @@ in
       oil-nvim
       toggleterm-nvim
       trouble-nvim
-    ];
+    ]);
   };
 }
