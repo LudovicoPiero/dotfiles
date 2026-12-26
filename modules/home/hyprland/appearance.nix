@@ -1,4 +1,5 @@
-{ hex }: {
+{ hex }:
+{
   general = {
     gaps_in = 2;
     gaps_out = 2;
@@ -6,8 +7,8 @@
     col = {
       active_border = {
         colors = [
-          "rgba(${hex.mauve}ee)"
-          "rgba(${hex.blue}ee)"
+          "rgba(${hex.accent}ee)"
+          "rgba(${hex.accent2}ee)"
         ];
         angle = 45;
       };
@@ -22,7 +23,10 @@
     rounding = 0;
     active_opacity = 1.0;
     inactive_opacity = 1.0;
-    shadow.enabled = false;
+    shadow = {
+      enabled = false;
+      color = "rgba(${hex.crust}ee)";
+    };
     blur.enabled = false;
   };
 
@@ -36,5 +40,4 @@
   };
 
   cursor.warp_on_change_workspace = 1;
-
 }

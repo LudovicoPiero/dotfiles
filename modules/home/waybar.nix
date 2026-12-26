@@ -1,13 +1,13 @@
 {
+  config,
   pkgs,
   lib,
-  theme,
   ...
 }:
 let
-  inherit (theme) colors;
   media = lib.getExe (import ./media.nix { inherit pkgs; });
   notify = "${pkgs.libnotify}/bin/notify-send -a Battery";
+  themeCss = "${config.hm.xdg.configHome}/themes/current/waybar.css";
 in
 {
   hm.programs.waybar = {
@@ -123,6 +123,8 @@ in
     };
 
     style = ''
+      @import url("file://${themeCss}");
+
       * {
         border: none;
         border-radius: 0;
@@ -132,34 +134,34 @@ in
       }
 
       window#waybar {
-        background: ${colors.base};
-        color: ${colors.text};
+        background: @base;
+        color: @text;
       }
 
       #workspaces button {
         padding: 0 8px;
-        color: ${colors.text};
+        color: @text;
         background: transparent;
       }
 
       #workspaces button:hover {
-        background: ${colors.surface0};
+        background: @surface0;
       }
 
       #workspaces button.active {
-        background: ${colors.mauve};
-        color: ${colors.crust};
+        background: @accent;
+        color: @crust;
       }
 
       #workspaces button.urgent {
-        background: ${colors.red};
-        color: ${colors.crust};
+        background: @red;
+        color: @crust;
       }
 
-      #battery.charging { color: ${colors.green}; }
-      #battery.discharging.warning { color: ${colors.yellow}; }
-      #battery.discharging.critical { color: ${colors.red}; }
-      #wireplumber.muted { color: ${colors.peach}; }
+      #battery.charging { color: @green; }
+      #battery.discharging.warning { color: @yellow; }
+      #battery.discharging.critical { color: @red; }
+      #wireplumber.muted { color: @peach; }
 
       #bluetooth,
       #wireplumber,

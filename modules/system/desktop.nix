@@ -1,21 +1,16 @@
 {
   inputs,
+  lib,
   pkgs,
   theme,
   ...
 }:
-let
-  sddmTheme = pkgs.catppuccin-sddm.override {
-    inherit (theme) flavor accent;
-    font = "Inter";
-  };
-in
 {
   services = {
     displayManager.sddm = {
       enable = true;
       wayland.enable = true;
-      theme = "${sddmTheme}/share/sddm/themes/${theme.portName}";
+      theme = lib.mkIf (theme.sddm != null) "${theme.sddm.package}/share/sddm/themes/${theme.sddm.name}";
       extraPackages = [ pkgs.kdePackages.qtsvg ];
       settings.Theme = {
         CursorTheme = theme.cursor.name;

@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   theme,
   ...
@@ -13,11 +14,13 @@ in
     type = "fcitx5";
     fcitx5 = {
       waylandFrontend = true;
-      addons = with pkgs; [
-        fcitx5-mozc
-        fcitx5-gtk
-        catppuccin-fcitx5
-      ];
+      addons =
+        with pkgs;
+        [
+          fcitx5-mozc
+          fcitx5-gtk
+        ]
+        ++ lib.optional (theme.fcitx5.package != null) theme.fcitx5.package;
     };
   };
 
@@ -45,8 +48,8 @@ in
     '';
 
     "fcitx5/conf/classicui.conf".text = ''
-      Theme=${theme.portName}
-      DarkTheme=${theme.portName}
+      Theme=${theme.fcitx5.name}
+      DarkTheme=${theme.fcitx5.name}
     '';
   };
 }

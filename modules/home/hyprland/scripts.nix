@@ -22,7 +22,7 @@ let
     set -euo pipefail
     options=()
     if [[ "$1" != screen ]]; then
-      geometry="$(${slurpBin} -b '${theme.colors.crust}99' -c '${theme.colors.mauve}ff')" || exit 0
+      geometry="$(${slurpBin} -b '${theme.colors.crust}99' -c '${theme.colors.accent}ff')" || exit 0
       options=(-g "$geometry")
     fi
 

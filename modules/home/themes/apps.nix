@@ -1,24 +1,13 @@
 {
   inputs,
+  lib,
   pkgs,
   theme,
   ...
 }:
 let
   inherit (theme) colors hex;
-  codeDefaults = pkgs.writeText "vscode-theme.json" (
-    builtins.toJSON {
-      "workbench.colorTheme" = theme.name;
-      "workbench.preferredDarkColorTheme" = theme.name;
-      "catppuccin.accentColor" = theme.accent;
-    }
-  );
-  thunderbirdTheme = pkgs.catppuccin.override {
-    themeList = [ "thunderbird" ];
-    variant = theme.flavor;
-    inherit (theme) accent;
-  };
-  thunderbirdThemeId = "{47f5c9df-1d03-5424-ae9e-0613b69a9d2f}";
+  codeDefaults = pkgs.writeText "vscode-theme.json" (builtins.toJSON theme.vscode.settings);
 in
 {
   # Seed new VS Code profiles without rewriting existing JSONC settings and comments.
@@ -33,7 +22,7 @@ in
     vscode = {
       enable = true;
       package = null; # Installed system-wide.
-      profiles.default.extensions = [ pkgs.vscode-extensions.catppuccin.catppuccin-vsc ];
+      profiles.default.extensions = lib.optional (theme.vscode.extension != null) theme.vscode.extension;
     };
 
     fuzzel = {
@@ -41,13 +30,13 @@ in
       settings.colors = {
         background = "${hex.base}ff";
         text = "${hex.text}ff";
-        prompt = "${hex.mauve}ff";
+        prompt = "${hex.accent}ff";
         input = "${hex.text}ff";
         match = "${hex.peach}ff";
         selection = "${hex.surface0}ff";
         selection-text = "${hex.text}ff";
         selection-match = "${hex.peach}ff";
-        border = "${hex.mauve}ff";
+        border = "${hex.accent}ff";
       };
     };
 
@@ -55,24 +44,21 @@ in
       enable = true;
       vencord = {
         mutableSettings = true;
-        settings.enabledThemes = [ "${theme.portName}.theme.css" ];
-        themes."${theme.portName}.theme" = pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/catppuccin/discord/0d8c7aaea33c655bb9e4c93d352a28f3baa69a75/dist/${theme.portName}.theme.css";
-          hash = "sha256-kX6O2wxQpZvCF2RjsP4yH+Ojvijd8KJ/uCVu/VObTOg=";
-        };
+        settings.enabledThemes = [ "${theme.vesktop.name}.css" ];
+        themes."${theme.vesktop.name}" = theme.vesktop.source;
       };
     };
 
     # Install the theme without taking ownership of mail profiles or accounts.
     thunderbird = {
       enable = true;
-      policies = {
-        ExtensionSettings."${thunderbirdThemeId}" = {
+      policies = lib.mkIf (theme.thunderbird != null) {
+        ExtensionSettings."${theme.thunderbird.id}" = {
           installation_mode = "normal_installed";
-          install_url = "file://${thunderbirdTheme}/thunderbird/${theme.flavor}-${theme.accent}.xpi";
+          install_url = "file://${theme.thunderbird.xpi}";
         };
         Preferences."extensions.activeThemeID" = {
-          Value = thunderbirdThemeId;
+          Value = theme.thunderbird.id;
           Status = "user";
         };
       };
@@ -96,7 +82,7 @@ in
       };
       scriptOpts.osc = {
         background_color = colors.base;
-        timecode_color = colors.mauve;
+        timecode_color = colors.accent;
         title_color = colors.text;
         buttons_color = colors.text;
         top_buttons_color = colors.text;
@@ -115,12 +101,12 @@ in
         inputbar-fg = colors.text;
         completion-bg = colors.base;
         completion-fg = colors.text;
-        completion-highlight-bg = colors.mauve;
+        completion-highlight-bg = colors.accent;
         completion-highlight-fg = colors.crust;
         index-bg = colors.base;
         index-fg = colors.text;
         index-active-bg = colors.surface0;
-        index-active-fg = colors.mauve;
+        index-active-fg = colors.accent;
         notification-error-fg = colors.red;
         notification-warning-fg = colors.yellow;
         # Keep the original document colors until recoloring is toggled.

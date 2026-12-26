@@ -1,7 +1,11 @@
-{ pkgs, theme, ... }:
+{
+  config,
+  pkgs,
+  theme,
+  ...
+}:
 let
   inherit (theme) colors;
-  accent = colors.${theme.accent};
 in
 {
   hm = {
@@ -52,12 +56,14 @@ in
 
         set -g status-style 'bg=${colors.mantle},fg=${colors.text}'
         set -g status-left-length 30
-        set -g status-left '#[bg=${accent},fg=${colors.base},bold] #S #[default] '
+        set -g status-left '#[bg=${colors.accent},fg=${colors.base},bold] #S #[default] '
         set -g status-right ' #{b:pane_current_path}  %H:%M '
         setw -g window-status-format ' #I #W '
-        setw -g window-status-current-format '#[fg=${accent},bold] #I #W#{?window_zoomed_flag, Z,} '
+        setw -g window-status-current-format '#[fg=${colors.accent},bold] #I #W#{?window_zoomed_flag, Z,} '
         set -g pane-border-style 'fg=${colors.surface1}'
-        set -g pane-active-border-style 'fg=${accent}'
+        set -g pane-active-border-style 'fg=${colors.accent}'
+
+        source-file -q '${config.hm.xdg.configHome}/themes/current/tmux.conf'
       '';
     };
   };

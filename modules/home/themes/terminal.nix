@@ -6,7 +6,7 @@ in
   hm.programs = {
     bat = {
       enable = true;
-      config.theme = theme.name;
+      config.theme = theme.bat;
     };
 
     eza = {
@@ -18,7 +18,7 @@ in
           directory.foreground = colors.blue;
           symlink.foreground = colors.sky;
           executable.foreground = colors.green;
-          special.foreground = colors.mauve;
+          special.foreground = colors.accent;
         };
         git = {
           new.foreground = colors.green;
@@ -41,7 +41,7 @@ in
             blue
             ;
           cyan = colors.teal;
-          purple = colors.mauve;
+          purple = colors.accent;
           magenta = colors.pink;
           white = colors.text;
           black = colors.crust;
@@ -60,10 +60,10 @@ in
         "hl+" = colors.peach;
         border = colors.surface2;
         header = colors.blue;
-        info = colors.mauve;
+        info = colors.accent;
         marker = colors.green;
         pointer = colors.rosewater;
-        prompt = colors.mauve;
+        prompt = colors.accent;
         spinner = colors.teal;
       };
     };
@@ -73,7 +73,7 @@ in
       enableFishIntegration = false;
       settings.gui.theme = {
         activeBorderColor = [
-          colors.mauve
+          colors.accent
           "bold"
         ];
         inactiveBorderColor = [ colors.surface2 ];
@@ -84,7 +84,7 @@ in
         optionsTextColor = [ colors.blue ];
         selectedLineBgColor = [ colors.surface0 ];
         cherryPickedCommitBgColor = [ colors.surface1 ];
-        cherryPickedCommitFgColor = [ colors.mauve ];
+        cherryPickedCommitFgColor = [ colors.accent ];
         unstagedChangesColor = [ colors.red ];
         defaultFgColor = [ colors.text ];
       };

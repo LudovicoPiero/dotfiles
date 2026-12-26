@@ -31,7 +31,7 @@ in
       background.color = "rgb(${hex.base})";
       input-field = {
         inner_color = "rgb(${hex.mantle})";
-        outer_color = "rgb(${hex.mauve})";
+        outer_color = "rgb(${hex.accent})";
         font_color = "rgb(${hex.text})";
         check_color = "rgb(${hex.green})";
         fail_color = "rgb(${hex.red})";

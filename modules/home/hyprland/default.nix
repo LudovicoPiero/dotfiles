@@ -104,6 +104,14 @@ in
             action = "workspace";
           };
         };
+
+      extraConfig = ''
+        local theme_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/themes/current/hyprland.lua"
+        local load_theme = loadfile(theme_file)
+        if load_theme then
+          pcall(load_theme)
+        end
+      '';
     };
   };
 }

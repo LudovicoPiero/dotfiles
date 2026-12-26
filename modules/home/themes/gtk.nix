@@ -1,17 +1,16 @@
-{ pkgs, theme, ... }:
-let
-  gtkTheme = {
-    name = "${theme.portName}-standard";
-    package = pkgs.catppuccin-gtk.override {
-      variant = theme.flavor;
-      accents = [ theme.accent ];
-    };
-  };
-in
+{
+  lib,
+  pkgs,
+  theme,
+  themes,
+  ...
+}:
 {
   programs.dconf.enable = true;
 
   hm = {
+    home.packages = lib.unique (map (t: t.gtk.package) (builtins.attrValues themes));
+
     home.pointerCursor = theme.cursor // {
       enable = true;
       gtk.enable = true;
@@ -21,20 +20,16 @@ in
     gtk = {
       enable = true;
       colorScheme = "dark";
-      # The native Catppuccin theme provides widget assets for GTK 3 and 4 only.
       gtk2.theme = theme.basixTheme;
-      theme = gtkTheme;
-      gtk4.theme = gtkTheme;
+      theme = theme.gtk;
+      gtk4.theme = theme.gtk;
 
       font = {
         name = "Inter";
         package = pkgs.inter;
       };
 
-      iconTheme = {
-        name = "Papirus-Dark";
-        package = pkgs.catppuccin-papirus-folders.override { inherit (theme) flavor accent; };
-      };
+      iconTheme = theme.icons;
     };
   };
 }

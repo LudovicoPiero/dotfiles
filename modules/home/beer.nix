@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (theme) colors;
+  inherit (theme) colors ansi;
 in
 {
   hm = {
@@ -49,29 +49,10 @@ in
         match-current-background = peach;
         tab-background = mantle;
         tab-foreground = text;
-        tab-active-background = colors.${theme.accent};
+        tab-active-background = accent;
         tab-active-foreground = base;
         tab-unread = peach;
-        regular = [
-          surface1
-          red
-          green
-          yellow
-          blue
-          pink
-          teal
-          text
-        ];
-        bright = [
-          surface2
-          red
-          green
-          yellow
-          blue
-          pink
-          teal
-          lavender
-        ];
+        inherit (ansi) regular bright;
       };
     };
   };

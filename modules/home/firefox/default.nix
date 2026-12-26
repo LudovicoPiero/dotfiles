@@ -1,12 +1,13 @@
 {
   inputs,
+  lib,
   pkgs,
   theme,
   ...
 }:
 let
   addons = inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system};
-  firefoxTheme = addons.${theme.portName};
+  firefoxTheme = theme.firefox;
 in
 {
   imports = [
@@ -17,9 +18,11 @@ in
 
   # Firefox disables themes sideloaded in a profile. Install only this theme
   # through the NixOS policy so the other extensions keep their existing rules.
-  programs.firefox.policies.ExtensionSettings."${firefoxTheme.addonId}" = {
-    installation_mode = "normal_installed";
-    install_url = "file://${firefoxTheme.src}";
+  programs.firefox.policies.ExtensionSettings = lib.mkIf (firefoxTheme != null) {
+    "${firefoxTheme.addonId}" = {
+      installation_mode = "normal_installed";
+      install_url = "file://${firefoxTheme.src}";
+    };
   };
 
   hm = {
@@ -29,7 +32,9 @@ in
 
       profiles.ludovico = {
         isDefault = true;
-        settings."extensions.activeThemeID" = firefoxTheme.addonId;
+        settings = lib.mkIf (firefoxTheme != null) {
+          "extensions.activeThemeID" = firefoxTheme.addonId;
+        };
         extensions = {
           packages = with addons; [
             ublock-origin

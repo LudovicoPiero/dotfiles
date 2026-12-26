@@ -1,9 +1,28 @@
-{ theme, ... }: {
+{
+  config,
+  lib,
+  theme,
+  ...
+}:
+let
+  inherit (theme) colors ansi;
+  paletteEntries =
+    lib.imap0 (i: color: "${toString i}=${color}") ansi.regular
+    ++ lib.imap0 (i: color: "${toString (i + 8)}=${color}") ansi.bright;
+in
+{
   hm = {
     programs.ghostty = {
       enable = true;
       settings = {
-        theme = theme.name;
+        background = colors.base;
+        foreground = colors.text;
+        cursor-color = colors.rosewater;
+        selection-background = colors.surface2;
+        selection-foreground = colors.text;
+        palette = paletteEntries;
+        config-file = "?${config.hm.xdg.configHome}/themes/current/ghostty";
+
         font-family = "Iosevka q";
         font-size = 15;
         background-opacity = 1.0;

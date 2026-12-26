@@ -1,4 +1,8 @@
-{ theme, ... }:
+{
+  config,
+  theme,
+  ...
+}:
 let
   inherit (theme) colors;
 in
@@ -8,7 +12,7 @@ in
     settings = {
       anchor = "top-right";
       background-color = colors.base;
-      border-color = colors.mauve;
+      border-color = colors.accent;
       border-radius = 8;
       border-size = 2;
       default-timeout = 5000;
@@ -22,5 +26,8 @@ in
       text-color = colors.text;
       "urgency=critical".border-color = colors.red;
     };
+    extraConfig = ''
+      include=${config.hm.xdg.configHome}/themes/current/mako
+    '';
   };
 }

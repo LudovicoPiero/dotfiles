@@ -1,9 +1,22 @@
 {
   inputs,
+  lib,
   pkgs,
   theme,
   ...
 }:
+let
+  nvimThemeInit =
+    if theme.neovim.colorscheme != null then
+      ''
+        vim.g.colorscheme = "${theme.neovim.colorscheme}"
+      ''
+    else
+      ''
+        vim.g.colorscheme = nil
+        vim.g.theme_base16 = ${lib.generators.toLua { } theme.base16}
+      '';
+in
 {
   imports = [ inputs.mnw.nixosModules.default ];
 
@@ -18,7 +31,7 @@
     ];
 
     initLua = ''
-      vim.g.colorscheme = "${theme.slug}"
+      ${nvimThemeInit}
       vim.g.neovim_config = "${./.}"
     '';
     luaFiles = [ "${./.}/init.lua" ];
@@ -42,6 +55,7 @@
     plugins.start = with pkgs.vimPlugins; [
       blink-cmp
       catppuccin-nvim
+      tokyonight-nvim
       conform-nvim
       fidget-nvim
       friendly-snippets
