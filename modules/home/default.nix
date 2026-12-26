@@ -4,7 +4,7 @@
   imports = [
     ./beer.nix
     ./firefox
-    ./fish.nix
+    ./fish
     # ./ghostty.nix
     ./git.nix
     ./gpg.nix
