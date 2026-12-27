@@ -8,7 +8,7 @@ let
   # Syntax checks only need the generated text, without building every referenced application.
   syntaxFile = name: text: pkgs.writeText name (builtins.unsafeDiscardStringContext text);
   luaConfig = syntaxFile "hyprland.lua" home.xdg.configFile."hypr/hyprland.lua".text;
-  fish = home.programs.fish;
+  inherit (home.programs) fish;
   fishConfig = syntaxFile "shell.fish" (
     fish.interactiveShellInit
     + "\n"
@@ -53,7 +53,7 @@ in
     in
     pkgs.runCommand "check-desktop-theme"
       {
-        FZF_DEFAULT_OPTS = home.home.sessionVariables.FZF_DEFAULT_OPTS;
+        inherit (home.home.sessionVariables) FZF_DEFAULT_OPTS;
       }
       ''
         test -s "${gtkPath gtk.gtk2.theme}/gtk-2.0/gtkrc"
