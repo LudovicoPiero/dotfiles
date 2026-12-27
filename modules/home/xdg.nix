@@ -37,9 +37,6 @@
       home.packages = [ pkgs.telegram-desktop ];
 
       xdg = {
-        enable = true;
-        cacheHome = "${config.home.homeDirectory}/.cache";
-
         mimeApps = {
           enable = true;
           defaultApplications = associations;

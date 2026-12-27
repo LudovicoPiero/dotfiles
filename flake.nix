@@ -13,6 +13,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     basix = {
       url = "github:NotAShelf/basix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -59,21 +64,33 @@
       ...
     }:
     let
-      system = "x86_64-linux";
-      pkgs = import nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      };
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+      pkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
     in
     {
-      formatter.${system} = pkgs.nixfmt-tree;
-      checks.${system} = import ./checks {
-        inherit pkgs;
+      formatter = forAllSystems (system: (pkgsFor system).nixfmt-tree);
+      checks.x86_64-linux = import ./checks {
+        pkgs = pkgsFor "x86_64-linux";
         src = inputs.self.outPath;
         home = inputs.self.nixosConfigurations.nixosbtw.config.home-manager.users.vo;
         neovim = inputs.self.nixosConfigurations.nixosbtw.config.programs.mnw.finalPackage;
       };
-      packages.${system} = import ./packages { inherit (pkgs) callPackage; };
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
+        import ./packages { inherit (pkgs) callPackage lib stdenv; }
+      );
       nixosConfigurations = import ./hosts/default.nix inputs;
     };
 

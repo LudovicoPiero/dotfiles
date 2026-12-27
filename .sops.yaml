@@ -1,0 +1,36 @@
+# Template for sops-nix secret encryption.
+# Uncomment and replace the placeholder age public keys with your real keys before
+# running `sops secrets/secrets.yaml` and setting `my.sops.enable = true;`.
+#
+# Generate your personal age key:
+#   mkdir -p ~/.config/sops/age
+#   age-keygen -o ~/.config/sops/age/keys.txt
+#
+# Derive a host's age public key from its SSH host ed25519 key:
+#   ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+#   # or remotely: ssh-keyscan <host> | ssh-to-age
+#
+keys:
+  - &user_ludo age1pq1w94q2zqu3mwayadprwsxpd9uadenxkwepun52k9l2hqwf44ex2sekzdy36hfqyt7pfpy84zjfr589zvq4h3lk8rxlq7xeyzjkp7py2uct8u8xsfhxul03syffxm2h3fszptc8vdq6qjxr2nxt5en9dhzky9ljqzu6ygr9v44u0mrvuw4psxar9qfvxqgkw948kaevmzkrm79ppr9u4jld9cln2tu6zmsj44u570jwaq0se9euvgggnwcz2974gtn89z2eqskrlr4kywnwjcl4j003whdtfy8lp2savf6y27atppzckunykdclht2hf4pp9sqqy45c9jqlgzz4m6mxj92qjneh9cutqjwd7w9utts8fep920kzxcq70pcx94klwsr2dh6p3kjw0e85gekxrr3ddqy3hfnja5lyhjk5ca7saj9c32prhjgkuzvensr4gjj0rq25sat9dgx9sez2yc45urq0y2fax4vkxykxjxud0fmqvz235urpe6eza99ypru3jjl9x4a7g36dqr33gds3tp4tw4xgz2dggf2tfzkrgfk0v2zzdpf2dpzlswf3xmyuvwgeud9jj3yxgk3gd9wj2gt5vsezlx6y0mcmz80elpnq7af865tendtp9ylay6svzftahmhumaqn4jfkp7tqkn8etxxhjyrklp4v48h0tk6etp64syvl5aurl5r8ms7wa3mef0a4uxymrnj7fwvpgzestg7pwczhtpjmxyj6wqty8x7e80k74j7kcufvswfmee842vzv477vejcmq47epvv03urzyxhwdl37ynacc3gl4zu4ytztcjcca7vzx7gkc3q394c95k2sxt00z43md99akmrcat6z2sgx6j9sj00p9uarzdh7g3zujp40uwjhf50gzdnv7n00ufug6xe2z5nfxycqeyt0xfhqtanmv5937tn2qvj7eft70zd3kg3havxyskvcvuppyghrxv2tpyrsgavwl772tgmd88u5y6vesa4q5ur4tjnhxf7lq7racy9u9q2ue8v8mh25tp62j66tcrmyfrn798htyqy8934xxfgnyzemtjyhr6hz4kkcrkus3gs8vsvk7j3zpng08mlypc3afr7ejq4zq667qky4n4qkcsw4va0cuu8tg2en3539030q0q3yccvg2za75cfvglvre2y0nvu9skrkdtxv8uteytjk8rr9da4x7tncue63fvqe9v9dg9xyqgd92gytj55zzy5gqrz0ljhzern3jjggfq9axdyfwxt5ehsyjsn89yr57d77wyp0xrehwahnj0qcsjdnut30gnej8suz7znk9jplqq9hvstxfznm0jhta8msek9jf9xtkc50t78zj86tzwjjf9vxr8vwmqlprtmntamqwj6f3pplqjhejmeyhpjf00n4u79czw2r3cqm6rmaw2hpawvh5da2hhep2pxpptsalqpuqs3hrrsy0ypu9z7svzsywv5lgjtrqj2kckw2j0aw4ry9aw2kavu0hstgqp59przk42jxazq88eh0gezt9hmayf7ms9dapdpt9ry44z9xp08zs8p8wyam5erqze8csvjzhrtuvv9exsd6f996n3q0thu2gt5kphmd8yycmx849n8f9mwcylvc7ccl6r7vwzqvstnv4wnxgsxgjdn736yz4556c52nvzagkwrxketz7ut0f28yrhqpw4r53pkc387ekpxv02n2u2qcfuhfrw3vps6vky4jxznhln5zyxazf2yswv6r6xqwke4vrfv00qw8sl54q9yc7m3ul5j3pg2vcm7y2v56za8lpnus6txleug8ggmgpaf0dv4xan2yp0n4ucs2hkfxjvmstj6sprrcgty66lz87cy6wq4nv7sehk7ummw5k8lsjawywysxg7rq2pxrzl7m7c9cy26yng7k027lseldsqxnmj7
+  - &host_nixosbtw age1qhs55kvp25rsvca6k7f8slues8g7j56nxlwffzud37dq32vu3erskgm4n5
+  # - &host_server age1zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+
+creation_rules:
+  - path_regex: secrets/.*\.yaml$
+    key_groups:
+      - age:
+          - *user_ludo
+          - *host_nixosbtw
+#           - *host_server
+
+#   # Optional host-scoped rules (use with `my.sops.defaultSopsFile = ../../secrets/${hostname}.yaml;`):
+#   # - path_regex: secrets/nixosbtw\.yaml$
+#   #   key_groups:
+#   #     - age:
+#   #         - *user_ludo
+#   #         - *host_nixosbtw
+#   # - path_regex: secrets/server\.yaml$
+#   #   key_groups:
+#   #     - age:
+#   #         - *user_ludo
+#   #         - *host_server

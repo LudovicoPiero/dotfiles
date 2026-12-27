@@ -66,6 +66,7 @@
 
   fileSystems."/home" = {
     device = "/dev/disk/by-label/NIXOS_HOME";
+    neededForBoot = true;
     fsType = "ext4";
   };
 

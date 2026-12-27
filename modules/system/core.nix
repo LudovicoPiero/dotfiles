@@ -1,19 +1,20 @@
-{ pkgs, inputs, ... }: {
+{
+  inputs,
+  lib,
+  ...
+}:
+{
   boot = {
-    loader.systemd-boot.configurationLimit = 10;
-
-    kernelPackages = pkgs.linuxPackages_cachyos;
+    loader.systemd-boot.configurationLimit = lib.mkDefault 10;
   };
 
-  networking.networkmanager.enable = true;
-
-  time.timeZone = "Asia/Tokyo";
+  time.timeZone = lib.mkDefault "Asia/Tokyo";
 
   programs.nh = {
     enable = true;
     clean.enable = true;
     clean.extraArgs = "--keep-since 3d --keep 3";
-    flake = "/home/vo/Code/nixconfig";
+    flake = lib.mkDefault "/home/vo/Code/nixconfig";
   };
 
   nix = {
@@ -44,10 +45,10 @@
 
       # For GC roots.
       # If true (default), the garbage collector will keep the derivations from which non-garbage store paths were built
-      keep-derivations = true;
+      keep-derivations = lib.mkDefault true;
 
       # If true, the garbage collector will keep the outputs of non-garbage derivations.
-      keep-outputs = true;
+      keep-outputs = lib.mkDefault true;
 
       # Whether to warn about dirty Git/Mercurial trees.
       warn-dirty = false;

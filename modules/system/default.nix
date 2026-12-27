@@ -1,23 +1,18 @@
-{ pkgs, ... }:
+{ lib, ... }:
 
 {
   imports = [
-    ./audio.nix
     ./core.nix
-    ./desktop.nix
-    ./fcitx5.nix
     ./users.nix
+    ./sops.nix
   ];
 
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  options.my.profiles = {
+    desktop.enable = lib.mkEnableOption "desktop workstation profile";
+    server.enable = lib.mkEnableOption "headless server profile";
   };
 
-  environment.systemPackages = with pkgs; [
-    libva-utils
-    vscode
-  ];
-
-  nixpkgs.config.allowUnfree = true;
+  config = {
+    nixpkgs.config.allowUnfree = lib.mkDefault true;
+  };
 }

@@ -1,11 +1,17 @@
-{ lib, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules
-    (lib.mkAliasOptionModule [ "hm" ] [ "home-manager" "users" "vo" ])
   ];
+
+  my.sops.enable = true;
+  sops.age = {
+    sshKeyPaths = [ "/home/vo/.ssh/id_ed25519_sops" ];
+    keyFile = "/home/vo/.config/sops/age/keys.txt";
+  };
+
+  boot.kernelPackages = pkgs.linuxPackages_cachyos;
 
   hm.wayland.windowManager.hyprland.settings.monitor = {
     output = "eDP-1";

@@ -1,11 +1,31 @@
 {
   config,
+  lib,
   pkgs,
-  theme,
+  theme ? null,
   ...
 }:
 let
-  inherit (theme) colors;
+  copyCommand = lib.optionalString config.my.profiles.desktop.enable ''
+    set -s copy-command '${pkgs.wl-clipboard}/bin/wl-copy'
+  '';
+  themeConfig = lib.optionalString (theme != null) (
+    let
+      inherit (theme) colors;
+    in
+    ''
+      set -g status-style 'bg=${colors.mantle},fg=${colors.text}'
+      set -g status-left-length 30
+      set -g status-left '#[bg=${colors.accent},fg=${colors.base},bold] #S #[default] '
+      set -g status-right ' #{b:pane_current_path}  %H:%M '
+      setw -g window-status-format ' #I #W '
+      setw -g window-status-current-format '#[fg=${colors.accent},bold] #I #W#{?window_zoomed_flag, Z,} '
+      set -g pane-border-style 'fg=${colors.surface1}'
+      set -g pane-active-border-style 'fg=${colors.accent}'
+
+      source-file -q '${config.hm.xdg.configHome}/themes/current/tmux.conf'
+    ''
+  );
 in
 {
   hm = {
@@ -49,21 +69,11 @@ in
 
         bind ] copy-mode
         bind P paste-buffer
-        set -s copy-command '${pkgs.wl-clipboard}/bin/wl-copy'
-        bind -T copy-mode-vi v send-keys -X begin-selection
+        ${copyCommand}bind -T copy-mode-vi v send-keys -X begin-selection
         bind -T copy-mode-vi y send-keys -X copy-pipe-and-cancel
         bind -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel
 
-        set -g status-style 'bg=${colors.mantle},fg=${colors.text}'
-        set -g status-left-length 30
-        set -g status-left '#[bg=${colors.accent},fg=${colors.base},bold] #S #[default] '
-        set -g status-right ' #{b:pane_current_path}  %H:%M '
-        setw -g window-status-format ' #I #W '
-        setw -g window-status-current-format '#[fg=${colors.accent},bold] #I #W#{?window_zoomed_flag, Z,} '
-        set -g pane-border-style 'fg=${colors.surface1}'
-        set -g pane-active-border-style 'fg=${colors.accent}'
-
-        source-file -q '${config.hm.xdg.configHome}/themes/current/tmux.conf'
+        ${themeConfig}
       '';
     };
   };

@@ -1,13 +1,18 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
-  theme,
+  theme ? null,
   ...
 }:
 let
   nvimThemeInit =
-    if theme.neovim.colorscheme != null then
+    if theme == null then
+      ''
+        vim.g.colorscheme = "catppuccin-mocha"
+      ''
+    else if theme.neovim.colorscheme != null then
       ''
         vim.g.colorscheme = "${theme.neovim.colorscheme}"
       ''
@@ -49,20 +54,24 @@ in
     luaFiles = [ "${./.}/init.lua" ];
 
     # Nix supplies Kickstart's tools and prebuilt plugins, including native extensions.
-    extraBinPath = with pkgs; [
-      fd
-      git
-      ripgrep
-      wl-clipboard
-      xclip
+    extraBinPath =
+      with pkgs;
+      [
+        fd
+        git
+        ripgrep
 
-      inputs.nib.packages.${stdenv.hostPlatform.system}.default
-      lua-language-server
-      nixfmt
-      stylua
-      zig
-      zls
-    ];
+        inputs.nib.packages.${stdenv.hostPlatform.system}.default
+        lua-language-server
+        nixfmt
+        stylua
+        zig
+        zls
+      ]
+      ++ lib.optionals config.my.profiles.desktop.enable [
+        wl-clipboard
+        xclip
+      ];
 
     plugins.start = [
       nvimLua

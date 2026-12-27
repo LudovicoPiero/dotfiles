@@ -31,6 +31,8 @@ in
   services.stash-clipboard.enable = true;
 
   hm = import ./idle.nix { inherit hyprlockBin theme; } // {
+    services.hyprpolkitagent.enable = true;
+
     wayland.windowManager.hyprland = {
       enable = true;
       configType = "lua";
@@ -66,6 +68,7 @@ in
               "hyprland.start"
               (lua ''
                 function()
+                  hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
                   hl.exec_cmd("${thunderbirdBin}", { workspace = "10 silent" })
                   hl.exec_cmd("${makoBin}")
                   hl.exec_cmd("${waybarBin}")

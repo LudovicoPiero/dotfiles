@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   pkgs,
   ...
@@ -94,12 +95,6 @@ in
 
     run = "nix run nixpkgs#$argv[1] -- $argv[2..-1]";
 
-    "watchLive" =
-      let
-        args = "--hwdec=auto --no-keepaspect-window --keep-open=no --force-window=yes --force-seekable=yes --hr-seek=yes --hr-seek-framedrop=yes";
-      in
-      "${getExe pkgs.streamlink} --player ${getExe pkgs.mpv} --twitch-disable-hosting --twitch-low-latency --player-args \"${args}\" --player-continuous-http --player-no-close --hls-live-edge 2 --stream-segment-threads 2 --retry-open 15 --retry-streams 15 $argv best -a --ontop -a --no-border";
-
     vpn-on = ''
       tailscale set \
         --exit-node=oracle-tokyo \
@@ -115,5 +110,12 @@ in
       echo
       curl -4 https://icanhazip.com
     '';
+  }
+  // lib.optionalAttrs config.my.profiles.desktop.enable {
+    "watchLive" =
+      let
+        args = "--hwdec=auto --no-keepaspect-window --keep-open=no --force-window=yes --force-seekable=yes --hr-seek=yes --hr-seek-framedrop=yes";
+      in
+      "${getExe pkgs.streamlink} --player ${getExe pkgs.mpv} --twitch-disable-hosting --twitch-low-latency --player-args \"${args}\" --player-continuous-http --player-no-close --hls-live-edge 2 --stream-segment-threads 2 --retry-open 15 --retry-streams 15 $argv best -a --ontop -a --no-border";
   };
 }
