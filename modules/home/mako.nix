@@ -24,7 +24,6 @@ in
       padding = 10;
       progress-color = "over ${colors.surface1}";
       text-color = colors.text;
-      "urgency=critical".border-color = colors.red;
     };
     extraConfig = ''
       include=${config.hm.xdg.configHome}/themes/current/mako
